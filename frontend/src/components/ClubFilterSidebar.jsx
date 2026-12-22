@@ -24,7 +24,7 @@ export default function ClubFilterSidebar({ clubs, selectedClubs, onToggleClub, 
   };
 
   return (
-    <div className="w-full md:w-64 bg-white dark:bg-neutral-900 p-4 md:p-5 flex flex-col h-full border-r border-slate-200 dark:border-neutral-800 z-10 transition-colors">
+    <div className="w-full md:w-56 lg:w-64 bg-white dark:bg-neutral-900 p-4 md:p-4 lg:p-5 flex flex-col h-full border-r border-slate-200 dark:border-neutral-800 z-10 transition-colors">
       {/* Header: Brand Logo & Controls */}
       <div className="flex items-center justify-between pb-3.5 mb-3.5 border-b border-slate-100 dark:border-neutral-800 flex-shrink-0">
         <Link to="/calendar" className="flex items-center gap-2" onClick={onClose}>

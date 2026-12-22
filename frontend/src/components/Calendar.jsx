@@ -170,21 +170,26 @@ const Calendar = forwardRef(({ events, userColor = '#3779e6', timeFormat = '12h'
       `}</style>
       
       {/* Mobile Sticky Header (Hidden on Desktop) */}
-      <div className="flex md:hidden sticky top-0 z-10 bg-white/95 dark:bg-neutral-900/95 backdrop-blur-sm border-b border-slate-200/80 dark:border-neutral-800/80 py-2.5 mb-2 flex-col items-center gap-2.5 transition-colors">
+      <div className="flex md:hidden sticky top-0 z-10 bg-white/95 dark:bg-neutral-900/95 backdrop-blur-sm border border-slate-200 dark:border-neutral-800 rounded-2xl p-2.5 mb-2.5 shadow-xs flex-col items-center gap-2 transition-colors">
         
         {/* Row 1: < Title > */}
-        <div className="flex items-center justify-center gap-3 w-full">
+        <div className="flex items-center justify-between gap-2 w-full">
           <button 
             onClick={handlePrev}
-            className="p-1.5 rounded-lg border border-slate-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 hover:bg-slate-50 dark:hover:bg-neutral-700 text-slate-700 dark:text-neutral-300 transition-colors"
+            className="h-9 w-9 flex items-center justify-center rounded-full border border-slate-200 dark:border-neutral-700 bg-slate-100 dark:bg-neutral-800/90 hover:bg-slate-200/70 dark:hover:bg-neutral-700 text-slate-700 dark:text-neutral-300 transition-colors flex-shrink-0"
             aria-label="Previous"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7" /></svg>
           </button>
           
-          <div className="text-slate-900 dark:text-white flex items-center justify-center relative">
+          <div className="text-slate-900 dark:text-white flex items-center justify-center relative min-w-0">
             {currentView === 'year' ? (
-              <span className="font-bold text-lg">{currentDate.getFullYear()}</span>
+              <span className="h-9 px-3.5 rounded-full bg-slate-100 dark:bg-neutral-800/90 border border-slate-200 dark:border-neutral-700 font-semibold text-sm inline-flex items-center gap-2 whitespace-nowrap">
+                <svg className="w-3.5 h-3.5 opacity-70 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+                {currentDate.getFullYear()}
+              </span>
             ) : (
               <DatePicker
                 selected={currentDate}
@@ -197,9 +202,9 @@ const Calendar = forwardRef(({ events, userColor = '#3779e6', timeFormat = '12h'
                 wrapperClassName="calendar-header-datepicker-wrapper"
                 calendarClassName="calendar-header-popup"
                 customInput={
-                  <button className="font-bold text-lg flex items-center gap-1.5 outline-none hover:opacity-80 transition-opacity">
-                    {currentDate.toLocaleString('default', { month: 'short', year: 'numeric' })}
-                    <svg className="w-3.5 h-3.5 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" /></svg>
+                  <button className="h-9 px-3.5 rounded-full bg-slate-100 dark:bg-neutral-800/90 hover:bg-slate-200/70 dark:hover:bg-neutral-700 border border-slate-200 dark:border-neutral-700 font-semibold text-sm flex items-center gap-2 outline-none transition-colors whitespace-nowrap">
+                    {currentDate.toLocaleString('default', { month: 'long', year: 'numeric' })}
+                    <svg className="w-3.5 h-3.5 opacity-50 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" /></svg>
                   </button>
                 }
               />
@@ -208,30 +213,35 @@ const Calendar = forwardRef(({ events, userColor = '#3779e6', timeFormat = '12h'
 
           <button 
             onClick={handleNext}
-            className="p-1.5 rounded-lg border border-slate-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 hover:bg-slate-50 dark:hover:bg-neutral-700 text-slate-700 dark:text-neutral-300 transition-colors"
+            className="h-9 w-9 flex items-center justify-center rounded-full border border-slate-200 dark:border-neutral-700 bg-slate-100 dark:bg-neutral-800/90 hover:bg-slate-200/70 dark:hover:bg-neutral-700 text-slate-700 dark:text-neutral-300 transition-colors flex-shrink-0"
             aria-label="Next"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" /></svg>
           </button>
         </div>
 
-        {/* Row 2: Today & Views */}
+        {/* Row 2: Today | Views */}
         <div className="flex items-center gap-2 w-full">
           <button 
             onClick={handleToday}
-            className="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-white dark:bg-neutral-800 hover:bg-slate-50 dark:hover:bg-neutral-700 text-slate-700 dark:text-neutral-200 border border-slate-200 dark:border-neutral-700 transition-colors shadow-xs flex-shrink-0"
+            className="h-9 px-3 text-xs font-semibold rounded-full bg-slate-100 dark:bg-neutral-800/90 hover:bg-slate-200/70 dark:hover:bg-neutral-700 text-slate-700 dark:text-neutral-200 border border-slate-200 dark:border-neutral-700 transition-colors flex-shrink-0 inline-flex items-center gap-1.5 whitespace-nowrap"
           >
+            <svg className="w-3.5 h-3.5 opacity-70 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
             Today
           </button>
 
-          <div className="flex flex-1 bg-slate-100 dark:bg-neutral-800 rounded-lg p-0.5 border border-slate-200 dark:border-neutral-700">
+          <div className="w-px h-5 bg-slate-200 dark:bg-neutral-700 flex-shrink-0" />
+
+          <div className="h-9 flex flex-1 bg-slate-100 dark:bg-neutral-800/90 rounded-full p-1 border border-slate-200 dark:border-neutral-700 items-center">
             {['year', 'dayGridMonth', 'timeGridWeek', 'timeGridDay'].map((view) => (
               <button
                 key={view}
                 onClick={() => switchToView(view)}
-                className={`flex-1 py-1.5 text-center text-xs font-semibold rounded-md transition-colors ${
+                className={`flex-1 h-7 flex items-center justify-center text-xs font-semibold rounded-full transition-colors ${
                   currentView === view 
-                    ? 'bg-white dark:bg-neutral-900 text-blue-600 dark:text-blue-400 shadow-xs' 
+                    ? 'bg-blue-600 text-white shadow-xs' 
                     : 'text-slate-600 dark:text-neutral-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
@@ -243,22 +253,22 @@ const Calendar = forwardRef(({ events, userColor = '#3779e6', timeFormat = '12h'
       </div>
 
       {/* Desktop Sticky Header (Hidden on Mobile) */}
-      <div className="hidden md:flex sticky top-0 z-20 bg-white dark:bg-neutral-900 border-b border-slate-200 dark:border-neutral-800 p-3 mb-2 rounded-xl shadow-xs items-center justify-between gap-4 transition-colors">
+      <div className="hidden md:flex sticky top-0 z-20 bg-white/95 dark:bg-neutral-900/95 backdrop-blur-sm border border-slate-200 dark:border-neutral-800 px-2.5 lg:px-3 py-2 rounded-full shadow-xs items-center justify-between gap-2 lg:gap-4 transition-colors">
         
         {/* Left: Prev/Next/Today */}
-        <div className="flex items-center gap-2">
-          <div className="flex bg-slate-50 dark:bg-neutral-800/80 rounded-lg p-0.5 border border-slate-200 dark:border-neutral-700">
+        <div className="flex items-center gap-1.5 lg:gap-2 flex-shrink-0">
+          <div className="h-9 flex items-center bg-slate-100 dark:bg-neutral-800/90 rounded-full p-1 border border-slate-200 dark:border-neutral-700">
             <button 
               onClick={handlePrev}
-              className="p-1 px-2.5 rounded-md hover:bg-white dark:hover:bg-neutral-700 text-slate-700 dark:text-neutral-300 transition-colors"
+              className="h-7 w-7 flex items-center justify-center rounded-full hover:bg-white dark:hover:bg-neutral-700 text-slate-700 dark:text-neutral-300 transition-colors"
               aria-label="Previous"
             >
               <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7" /></svg>
             </button>
-            <div className="w-px bg-slate-200 dark:bg-neutral-700 my-0.5 mx-0.5" />
+            <div className="w-px h-3.5 bg-slate-200 dark:bg-neutral-700 mx-0.5" />
             <button 
               onClick={handleNext}
-              className="p-1 px-2.5 rounded-md hover:bg-white dark:hover:bg-neutral-700 text-slate-700 dark:text-neutral-300 transition-colors"
+              className="h-7 w-7 flex items-center justify-center rounded-full hover:bg-white dark:hover:bg-neutral-700 text-slate-700 dark:text-neutral-300 transition-colors"
               aria-label="Next"
             >
               <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" /></svg>
@@ -266,16 +276,24 @@ const Calendar = forwardRef(({ events, userColor = '#3779e6', timeFormat = '12h'
           </div>
           <button 
             onClick={handleToday}
-            className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-white dark:bg-neutral-800 hover:bg-slate-50 dark:hover:bg-neutral-700 text-slate-700 dark:text-neutral-200 border border-slate-200 dark:border-neutral-700 transition-colors shadow-xs"
+            className="h-9 px-3 lg:px-3.5 text-xs font-semibold rounded-full bg-slate-100 dark:bg-neutral-800/90 hover:bg-slate-200/70 dark:hover:bg-neutral-700 text-slate-700 dark:text-neutral-200 border border-slate-200 dark:border-neutral-700 transition-colors inline-flex items-center gap-1.5 whitespace-nowrap"
           >
+            <svg className="w-3.5 h-3.5 opacity-70 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
             Today
           </button>
         </div>
 
         {/* Center: Title / DatePicker */}
-        <div className="text-slate-900 dark:text-white flex items-center justify-center relative">
+        <div className="text-slate-900 dark:text-white flex items-center justify-center relative min-w-0">
           {currentView === 'year' ? (
-            <span className="font-bold text-xl">{currentDate.getFullYear()}</span>
+            <span className="h-9 px-3.5 lg:px-4 rounded-full bg-slate-100 dark:bg-neutral-800/90 border border-slate-200 dark:border-neutral-700 font-semibold text-xs lg:text-sm inline-flex items-center gap-2 whitespace-nowrap">
+              <svg className="w-3.5 h-3.5 opacity-70 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+              {currentDate.getFullYear()}
+            </span>
           ) : (
             <DatePicker
               selected={currentDate}
@@ -288,9 +306,9 @@ const Calendar = forwardRef(({ events, userColor = '#3779e6', timeFormat = '12h'
               wrapperClassName="calendar-header-datepicker-wrapper"
               calendarClassName="calendar-header-popup"
               customInput={
-                <button className="font-bold text-xl flex items-center gap-2 outline-none hover:opacity-80 transition-opacity">
+                <button className="h-9 px-3.5 lg:px-4 rounded-full bg-slate-100 dark:bg-neutral-800/90 hover:bg-slate-200/70 dark:hover:bg-neutral-700 border border-slate-200 dark:border-neutral-700 font-semibold text-xs lg:text-sm flex items-center gap-2 outline-none transition-colors whitespace-nowrap">
                   {currentDate.toLocaleString('default', { month: 'long', year: 'numeric' })}
-                  <svg className="w-4 h-4 opacity-40" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" /></svg>
+                  <svg className="w-3.5 h-3.5 opacity-50 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" /></svg>
                 </button>
               }
             />
@@ -298,14 +316,14 @@ const Calendar = forwardRef(({ events, userColor = '#3779e6', timeFormat = '12h'
         </div>
 
         {/* Right: Views */}
-        <div className="flex bg-slate-100 dark:bg-neutral-800 rounded-lg p-0.5 border border-slate-200 dark:border-neutral-700">
+        <div className="h-9 flex bg-slate-100 dark:bg-neutral-800/90 rounded-full p-1 border border-slate-200 dark:border-neutral-700 flex-shrink-0 items-center">
           {['year', 'dayGridMonth', 'timeGridWeek', 'timeGridDay'].map((view) => (
             <button
               key={view}
               onClick={() => switchToView(view)}
-              className={`px-3 py-1 text-xs font-semibold rounded-md transition-colors ${
+              className={`h-7 px-2.5 lg:px-3 text-xs font-semibold rounded-full transition-colors whitespace-nowrap flex items-center justify-center ${
                 currentView === view 
-                  ? 'bg-white dark:bg-neutral-900 text-blue-600 dark:text-blue-400 shadow-xs' 
+                  ? 'bg-blue-600 text-white shadow-xs' 
                   : 'text-slate-600 dark:text-neutral-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >

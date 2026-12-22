@@ -398,7 +398,7 @@ export default function CalendarPage() {
         )}
 
         <div className={`
-          fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] transform transition-transform duration-300 ease-in-out md:relative md:translate-x-0 md:w-64 h-full flex flex-col flex-shrink-0 shadow-2xl md:shadow-none
+          fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] transform transition-transform duration-300 ease-in-out md:relative md:translate-x-0 md:w-56 lg:w-64 h-full flex flex-col flex-shrink-0 shadow-2xl md:shadow-none
           ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'}
         `}>
           <ClubFilterSidebar
@@ -428,41 +428,41 @@ export default function CalendarPage() {
 
         <div className="flex-1 overflow-y-auto bg-white dark:bg-neutral-900 md:bg-slate-50 md:dark:bg-neutral-950 custom-scrollbar min-h-0">
           <div className="bg-white dark:bg-neutral-900 p-3 sm:p-6 md:shadow-xs md:border border-slate-200 dark:border-neutral-800 min-h-full flex flex-col relative transition-colors">
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 sm:gap-4 mb-3 sm:mb-5 pb-3 sm:pb-4 border-b border-slate-200/80 dark:border-neutral-800">
-              <div className="flex items-center gap-3">
+            <div className={`flex ${isGuest ? 'flex-row items-center' : 'flex-col lg:flex-row items-start lg:items-center'} justify-between gap-3 lg:gap-4 mb-3 sm:mb-5 pb-3 sm:pb-4 border-b border-slate-200/80 dark:border-neutral-800`}>
+              <div className="flex items-center gap-3 min-w-0">
                 <button
                   onClick={() => setIsSidebarOpen(true)}
-                  className="md:hidden p-2 rounded-lg border border-slate-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-slate-700 dark:text-neutral-300 hover:bg-slate-50 dark:hover:bg-neutral-700 transition-colors shadow-xs"
+                  className="md:hidden p-2 rounded-lg border border-slate-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-slate-700 dark:text-neutral-300 hover:bg-slate-50 dark:hover:bg-neutral-700 transition-colors shadow-xs flex-shrink-0"
                   aria-label="Filter clubs"
                 >
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
                   </svg>
                 </button>
-                <div>
+                <div className="min-w-0">
                   <h1 className="text-lg sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">Event Calendar</h1>
                   <p className="text-xs text-slate-500 dark:text-neutral-400 mt-0.5">Explore, schedule, and track campus club activities</p>
                 </div>
               </div>
               
-              <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
+              <div className={`flex flex-wrap items-center gap-2 sm:gap-2.5 ${isGuest ? 'w-auto flex-shrink-0' : 'w-full lg:w-auto'}`}>
                 <button
                   onClick={handleShareDate}
                   title="Copy shareable link for current view"
-                  className="flex-1 sm:flex-none bg-white dark:bg-neutral-900 text-slate-700 dark:text-neutral-200 px-3.5 py-2 rounded-lg font-medium text-xs sm:text-sm border border-slate-200 dark:border-neutral-700 hover:bg-slate-50 dark:hover:bg-neutral-800 shadow-sm transition-colors flex items-center justify-center gap-2"
+                  aria-label="Copy shareable link"
+                  className="flex-none bg-white dark:bg-neutral-900 text-slate-600 dark:text-neutral-300 p-2 rounded-lg border border-slate-200 dark:border-neutral-700 hover:bg-slate-50 dark:hover:bg-neutral-800 hover:text-slate-900 dark:hover:text-white shadow-sm transition-colors flex items-center justify-center"
                 >
-                  <svg className="w-4 h-4 text-slate-500 dark:text-neutral-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+                  <svg className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
                   </svg>
-                  Share
                 </button>
 
                 {!isGuest && (
                   <button
                     onClick={handleExportPDF}
-                    className="flex-1 sm:flex-none bg-white dark:bg-neutral-900 text-slate-700 dark:text-neutral-200 px-3.5 py-2 rounded-lg font-medium text-xs sm:text-sm border border-slate-200 dark:border-neutral-700 hover:bg-slate-50 dark:hover:bg-neutral-800 shadow-sm transition-colors flex items-center justify-center gap-2"
+                    className="flex-1 lg:flex-none whitespace-nowrap bg-white dark:bg-neutral-900 text-slate-700 dark:text-neutral-200 px-2.5 sm:px-3.5 py-2 rounded-lg font-medium text-xs sm:text-sm border border-slate-200 dark:border-neutral-700 hover:bg-slate-50 dark:hover:bg-neutral-800 shadow-sm transition-colors flex items-center justify-center gap-1.5 sm:gap-2"
                   >
-                    <svg className="w-4 h-4 text-slate-500 dark:text-neutral-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg className="w-4 h-4 flex-shrink-0 text-slate-500 dark:text-neutral-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                     </svg>
                     Export PDF
@@ -475,9 +475,9 @@ export default function CalendarPage() {
                       setSelectedEvent({ start: new Date(), end: new Date() });
                       setShowEventModal(true);
                     }}
-                    className="flex-1 sm:flex-none bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium text-xs sm:text-sm shadow-sm transition-colors flex items-center justify-center gap-2"
+                    className="flex-1 lg:flex-none whitespace-nowrap bg-blue-600 hover:bg-blue-700 text-white px-3 sm:px-4 py-2 rounded-lg font-medium text-xs sm:text-sm shadow-sm transition-colors flex items-center justify-center gap-1.5 sm:gap-2"
                   >
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4" />
                     </svg>
                     Create Event
@@ -486,7 +486,7 @@ export default function CalendarPage() {
               </div>
             </div>
 
-            <div className="flex-1 min-h-0 bg-transparent md:bg-slate-50/50 dark:md:bg-neutral-950/40 rounded-none md:rounded-xl overflow-visible md:overflow-y-auto p-0 md:p-2 border-0 md:border border-slate-200/60 dark:border-neutral-800 md:custom-scrollbar">
+            <div className="flex-1 min-h-0 bg-transparent md:bg-slate-50/50 dark:md:bg-neutral-950/40 overflow-visible md:overflow-y-auto p-0 md:p-4 border-0 md:border border-slate-200/60 dark:border-neutral-800 md:custom-scrollbar">
               <Calendar
                 ref={calendarRef}
                 events={events}

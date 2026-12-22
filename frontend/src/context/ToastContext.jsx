@@ -65,8 +65,8 @@ export function ToastProvider({ children }) {
     <ToastContext.Provider value={toast}>
       {children}
 
-      {/* Toast container — fixed to top-right */}
-      <div className="fixed top-4 right-4 z-[9999] flex flex-col gap-2 max-w-sm w-full pointer-events-none">
+      {/* Toast container — inset on mobile, top-right on desktop */}
+      <div className="fixed top-3 left-3 right-3 sm:top-4 sm:right-4 sm:left-auto z-[9999] flex flex-col gap-2 sm:max-w-sm sm:w-full pointer-events-none">
         {toasts.map((t) => {
           const style = TOAST_STYLES[t.type] || TOAST_STYLES.info;
           return (
