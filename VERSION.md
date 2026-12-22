@@ -2,7 +2,7 @@
 
 ## Current Versions
 
-- **Frontend (`FE`)**: `1.5.0` — defined in [`frontend/src/components/Footer.jsx`](frontend/src/components/Footer.jsx) (`FRONTEND_VERSION`)
+- **Frontend (`FE`)**: `1.5.1` — defined in [`frontend/src/components/Footer.jsx`](frontend/src/components/Footer.jsx) (`FRONTEND_VERSION`)
 - **Backend (`BE`)**: `1.2.0` — defined in [`backend/ceal_calendar/settings.py`](backend/ceal_calendar/settings.py) (`APP_VERSION`)
 
 ---
@@ -31,6 +31,7 @@ Frontend and Backend are versioned independently and committed separately so eac
 
 | Version | Commit | Summary |
 | --- | --- | --- |
+| `v1.5.1` | `3c5961c` | Updated mobile/landscape responsiveness, pill-capsule calendar toolbar, compact copy Share icon, and mobile toast margins |
 | `v1.5.0` | `c98a9cf` | Implemented shareable `year`/`month`/`week`/`day` links, optimized 12-month `YearView`, guest fallback, URL reset to `/calendar`, and bitfield club filter encoding (`?filters=`) |
 | `v1.4.1` | `3578829` | Updated logos in login, sign up, forgot password, and reset password pages |
 | `v1.4.0` | `f161fbc` | Major theme changes and frontend structure changes |
