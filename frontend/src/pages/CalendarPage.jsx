@@ -1,13 +1,16 @@
 import { useState, useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import Calendar from '../components/Calendar';
 import { useTheme } from '../context/ThemeContext';
+import { useToast } from '../context/ToastContext';
 import EventModal from '../components/EventModal';
 import ClubFilterSidebar from '../components/ClubFilterSidebar';
 import Navbar from '../components/Navbar';
 import api from '../api/client';
 import { exportToPDF } from '../api/pdfExportService';
+import { parseCalendarParams, formatDateParam, buildShareQuery } from '../utils/dateUtils';
+import { getOrderedFilterIds, encodeFilterBitfield, decodeFilterBitfield } from '../utils/filterBitfield';
 
 export default function CalendarPage() {
   const [events, setEvents] = useState([]);
@@ -18,10 +21,60 @@ export default function CalendarPage() {
   const [loading, setLoading] = useState(true);
   const { user, isAuthenticated, isGuest } = useAuth();
   const { theme } = useTheme();
+  const toast = useToast();
   const navigate = useNavigate();
+  const location = useLocation();
+  const parsedParams = parseCalendarParams(location.search);
+  const initialViewMode =
+    parsedParams?.mode === 'year'
+      ? 'year'
+      : parsedParams?.mode === 'week'
+      ? 'timeGridWeek'
+      : parsedParams?.mode === 'day'
+      ? 'timeGridDay'
+      : 'dayGridMonth';
+  const prevSearchRef = useRef(location.search);
+  const [clubsLoaded, setClubsLoaded] = useState(false);
+  const [activeDate, setActiveDate] = useState(() => parsedParams?.dateStr || formatDateParam(new Date()));
+  const [activeView, setActiveView] = useState(initialViewMode);
   const calendarRef = useRef(null);
 
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+
+  useEffect(() => {
+    if (location.search !== prevSearchRef.current) {
+      prevSearchRef.current = location.search;
+      if (parsedParams) {
+        const targetView =
+          parsedParams.mode === 'year'
+            ? 'year'
+            : parsedParams.mode === 'week'
+            ? 'timeGridWeek'
+            : parsedParams.mode === 'day'
+            ? 'timeGridDay'
+            : 'dayGridMonth';
+        setActiveDate(parsedParams.dateStr);
+        setActiveView(targetView);
+        calendarRef.current?.changeView(targetView, parsedParams.dateStr);
+      }
+      if (clubs.length > 0) {
+        const filtersParam = new URLSearchParams(location.search).get('filters');
+        if (filtersParam !== null) {
+          const decoded = decodeFilterBitfield(filtersParam, clubs);
+          if (decoded !== null) {
+            setSelectedClubs(decoded);
+          }
+        }
+      }
+    }
+  }, [location.search, parsedParams, clubs]);
+
+  useEffect(() => {
+    if (clubsLoaded && location.search) {
+      prevSearchRef.current = '';
+      navigate('/calendar', { replace: true });
+    }
+  }, [clubsLoaded, location.search, navigate]);
 
   useEffect(() => {
     if (!isAuthenticated && !isGuest) {
@@ -33,7 +86,12 @@ export default function CalendarPage() {
 
   useEffect(() => {
     if (isAuthenticated || isGuest) {
-      loadEvents();
+      if (activeView === 'year') {
+        const y = Number((activeDate || '').slice(0, 4)) || new Date().getFullYear();
+        loadEvents(new Date(y, 0, 1), new Date(y + 1, 0, 1));
+      } else {
+        loadEvents();
+      }
     }
   }, [selectedClubs, isAuthenticated, isGuest]);
 
@@ -44,17 +102,15 @@ export default function CalendarPage() {
       const clubsArray = Array.isArray(data) ? data : (data.results || []);
       const finalClubs = Array.isArray(clubsArray) ? clubsArray : [];
       setClubs(finalClubs);
-      // Select all clubs and their sub-clubs by default
-      const allIds = [];
-      finalClubs.forEach(c => {
-        allIds.push(c.id);
-        if (c.sub_clubs) {
-          c.sub_clubs.forEach(sub => allIds.push(sub.id));
-        }
-      });
-      setSelectedClubs(allIds);
+
+      const allIds = getOrderedFilterIds(finalClubs);
+      const filtersParam = new URLSearchParams(location.search).get('filters');
+      const decodedFilters = decodeFilterBitfield(filtersParam, finalClubs);
+      setSelectedClubs(decodedFilters !== null ? decodedFilters : allIds);
     } catch (error) {
       console.error('Failed to load clubs:', error);
+    } finally {
+      setClubsLoaded(true);
     }
   };
 
@@ -76,9 +132,11 @@ export default function CalendarPage() {
         params.end = end.toISOString();
       }
       
-      const allIdsCount = clubs.reduce((acc, c) => acc + 1 + (c.sub_clubs?.length || 0), 0);
-      if (selectedClubs.length > 0 && selectedClubs.length < allIdsCount) {
-        params.clubs = selectedClubs.join(',');
+      if (clubs.length > 0) {
+        const encodedFilters = encodeFilterBitfield(selectedClubs, clubs);
+        if (encodedFilters !== null) {
+          params.filters = encodedFilters;
+        }
       }
 
       const response = await api.get('/api/events/', { params });
@@ -133,7 +191,7 @@ export default function CalendarPage() {
     loadEvents();
     setShowEventModal(false);
     setSelectedEvent(null);
-    if (calendarRef.current) {
+    if (calendarRef.current?.getApi()) {
       calendarRef.current.getApi().unselect();
     }
   };
@@ -142,7 +200,7 @@ export default function CalendarPage() {
     loadEvents();
     setShowEventModal(false);
     setSelectedEvent(null);
-    if (calendarRef.current) {
+    if (calendarRef.current?.getApi()) {
       calendarRef.current.getApi().unselect();
     }
   };
@@ -249,14 +307,23 @@ export default function CalendarPage() {
   const handleModalClose = () => {
     setShowEventModal(false);
     setSelectedEvent(null);
-    if (calendarRef.current) {
+    if (calendarRef.current?.getApi()) {
       calendarRef.current.getApi().unselect();
     }
   };
 
   const handleExportPDF = async () => {
     try {
-      const calendarApi = calendarRef.current.getApi();
+      const calendarApi = calendarRef.current?.getApi();
+      if (!calendarApi) {
+        const y = Number((activeDate || '').slice(0, 4)) || new Date().getFullYear();
+        const dateRange = {
+          start: new Date(y, 0, 1),
+          end: new Date(y + 1, 0, 1),
+        };
+        await exportToPDF(events, selectedClubs, dateRange, 'dayGridMonth', theme, user?.time_format || '12h', user?.timezone || 'Asia/Kolkata');
+        return;
+      }
       const currentView = calendarApi.view;
       const dateRange = {
         start: currentView.activeStart,
@@ -268,6 +335,19 @@ export default function CalendarPage() {
 
       console.error('Failed to export PDF:', error);
       alert('Error exporting PDF. Please try again.');
+    }
+  };
+
+  const handleShareDate = async () => {
+    const query = buildShareQuery(activeView, activeDate);
+    const encodedFilters = encodeFilterBitfield(selectedClubs, clubs);
+    const fullQuery = encodedFilters !== null ? `${query}&filters=${encodedFilters}` : query;
+    const shareUrl = `${window.location.origin}/calendar?${fullQuery}`;
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      toast.success(`Shareable link copied to clipboard!`);
+    } catch {
+      window.prompt('Copy this shareable calendar link:', shareUrl);
     }
   };
 
@@ -366,6 +446,17 @@ export default function CalendarPage() {
               </div>
               
               <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
+                <button
+                  onClick={handleShareDate}
+                  title="Copy shareable link for current view"
+                  className="flex-1 sm:flex-none bg-white dark:bg-neutral-900 text-slate-700 dark:text-neutral-200 px-3.5 py-2 rounded-lg font-medium text-xs sm:text-sm border border-slate-200 dark:border-neutral-700 hover:bg-slate-50 dark:hover:bg-neutral-800 shadow-sm transition-colors flex items-center justify-center gap-2"
+                >
+                  <svg className="w-4 h-4 text-slate-500 dark:text-neutral-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+                  </svg>
+                  Share
+                </button>
+
                 {!isGuest && (
                   <button
                     onClick={handleExportPDF}
@@ -402,12 +493,18 @@ export default function CalendarPage() {
                 userColor={userColor}
                 timeFormat={user?.time_format || '12h'}
                 timezone={user?.timezone || 'Asia/Kolkata'}
+                initialDate={parsedParams?.dateStr || undefined}
+                initialView={initialViewMode}
                 selectable={!isGuest && canCreate}
                 onEventClick={handleEventClick}
                 onDateSelect={!isGuest ? handleDateSelect : undefined}
                 onDatesSet={loadEvents}
                 onEventDrop={!isGuest ? handleEventDrop : undefined}
                 onEventResize={!isGuest ? handleEventResize : undefined}
+                onViewDateChange={(dateStr, viewType) => {
+                  if (dateStr) setActiveDate(dateStr);
+                  if (viewType) setActiveView(viewType);
+                }}
               />
 
             </div>

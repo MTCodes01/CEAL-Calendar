@@ -1,6 +1,7 @@
-import React, { Suspense } from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import React, { Suspense, useEffect } from 'react';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { parseCalendarParams } from './utils/dateUtils';
 import { ThemeProvider } from './context/ThemeContext';
 import { ToastProvider } from './context/ToastContext';
 import ErrorBoundary from './components/ErrorBoundary';
@@ -18,9 +19,18 @@ const AdminDashboard = React.lazy(() => import('./pages/AdminDashboard'));
 
 // Protected route wrapper -- allows authenticated users, and optionally guests
 function ProtectedRoute({ children, allowGuest = false }) {
-  const { isAuthenticated, isGuest, loading } = useAuth();
+  const { isAuthenticated, isGuest, loading, enterGuestMode } = useAuth();
+  const location = useLocation();
+  const hasValidDateParam =
+    allowGuest && parseCalendarParams(location.search) !== null;
 
-  if (loading) {
+  useEffect(() => {
+    if (!loading && !isAuthenticated && !isGuest && hasValidDateParam) {
+      enterGuestMode();
+    }
+  }, [loading, isAuthenticated, isGuest, hasValidDateParam, enterGuestMode]);
+
+  if (loading || (!isAuthenticated && !isGuest && hasValidDateParam)) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-neutral-950">
         <div className="animate-spin rounded-full h-10 w-10 border-2 border-blue-600 border-t-transparent"></div>
@@ -48,11 +58,17 @@ function AdminRoute({ children }) {
   return isAuthenticated && user?.is_staff ? children : <Navigate to="/calendar" />;
 }
 
-// Root redirect: authenticated or guest -> /calendar, otherwise -> /login
+// Root redirect: authenticated, guest, or shareable date link -> /calendar, otherwise -> /login
 function RootRedirect() {
   const { isAuthenticated, isGuest, loading } = useAuth();
+  const location = useLocation();
+  const hasValidDateParam =
+    parseCalendarParams(location.search) !== null;
+
   if (loading) return null;
-  if (isAuthenticated || isGuest) return <Navigate to="/calendar" />;
+  if (isAuthenticated || isGuest || hasValidDateParam) {
+    return <Navigate to={`/calendar${location.search}`} replace />;
+  }
   return <Navigate to="/login" />;
 }
 

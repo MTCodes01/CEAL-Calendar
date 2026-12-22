@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { isShareableCalendarUrl } from '../utils/dateUtils';
 
 // Create axios instance with base configuration
 const api = axios.create({
@@ -34,7 +35,7 @@ api.interceptors.response.use(
       const isPublicPath = publicPaths.includes(window.location.pathname) || 
                           window.location.pathname.startsWith('/reset-password/');
       
-      if (!isPublicPath && !isGuest) {
+      if (!isPublicPath && !isGuest && !isShareableCalendarUrl()) {
         window.location.href = '/login';
       }
       return Promise.reject(error);
@@ -65,7 +66,7 @@ api.interceptors.response.use(
         const isPublicPath = publicPaths.includes(window.location.pathname) || 
                             window.location.pathname.startsWith('/reset-password/');
         
-        if (!isPublicPath && !isGuest) {
+        if (!isPublicPath && !isGuest && !isShareableCalendarUrl()) {
           window.location.href = '/login';
         }
         return Promise.reject(refreshError);

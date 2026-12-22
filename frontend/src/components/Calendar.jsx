@@ -8,11 +8,14 @@ import momentTimezonePlugin from '@fullcalendar/moment-timezone';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import { getContrastColor } from '../utils/colorUtils';
+import { formatDateParam } from '../utils/dateUtils';
+import YearView from './YearView';
 
-const Calendar = forwardRef(({ events, userColor = '#3779e6', timeFormat = '12h', selectable = true, timezone = 'Asia/Kolkata', onEventClick, onDateSelect, onDatesSet, onEventDrop, onEventResize }, ref) => {
+const Calendar = forwardRef(({ events, userColor = '#3779e6', timeFormat = '12h', selectable = true, timezone = 'Asia/Kolkata', initialDate, initialView = 'dayGridMonth', onEventClick, onDateSelect, onDatesSet, onEventDrop, onEventResize, onViewDateChange }, ref) => {
   const calendarRef = useRef(/** @type {any} */ (null));
-  const [currentDate, setCurrentDate] = useState(new Date());
-  const [currentView, setCurrentView] = useState('dayGridMonth');
+  const [currentDate, setCurrentDate] = useState(() => (initialDate ? new Date(`${initialDate}T12:00:00`) : new Date()));
+  const [currentView, setCurrentView] = useState(initialView);
+  const [mountDate, setMountDate] = useState(initialDate);
   const [isMobile, setIsMobile] = useState(() => typeof window !== 'undefined' && window.innerWidth < 768);
 
   useEffect(() => {
@@ -23,8 +26,66 @@ const Calendar = forwardRef(({ events, userColor = '#3779e6', timeFormat = '12h'
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
+  const switchToView = (targetView, targetDateStr) => {
+    if (targetView === 'year') {
+      const y = targetDateStr ? Number(targetDateStr.slice(0, 4)) : currentDate.getFullYear();
+      const nextDate = new Date(y, 0, 1);
+      setCurrentDate(nextDate);
+      setCurrentView('year');
+      setMountDate(`${y}-01-01`);
+      onViewDateChange?.(`${y}-01-01`, 'year');
+      onDatesSet?.(new Date(y, 0, 1), new Date(y + 1, 0, 1));
+      return;
+    }
+
+    if (currentView === 'year') {
+      const fallbackDate = targetDateStr || formatDateParam(currentDate);
+      setMountDate(fallbackDate);
+      setCurrentDate(new Date(`${fallbackDate}T12:00:00`));
+      setCurrentView(targetView);
+      return;
+    }
+
+    const api = calendarRef.current?.getApi();
+    if (api) {
+      if (targetDateStr) {
+        api.changeView(targetView, targetDateStr);
+      } else {
+        api.changeView(targetView);
+      }
+    }
+  };
+
+  const handlePrev = () => {
+    if (currentView === 'year') {
+      const prevYear = currentDate.getFullYear() - 1;
+      switchToView('year', `${prevYear}-01-01`);
+    } else {
+      calendarRef.current?.getApi()?.prev();
+    }
+  };
+
+  const handleNext = () => {
+    if (currentView === 'year') {
+      const nextYear = currentDate.getFullYear() + 1;
+      switchToView('year', `${nextYear}-01-01`);
+    } else {
+      calendarRef.current?.getApi()?.next();
+    }
+  };
+
+  const handleToday = () => {
+    if (currentView === 'year') {
+      const nowYear = new Date().getFullYear();
+      switchToView('year', `${nowYear}-01-01`);
+    } else {
+      calendarRef.current?.getApi()?.today();
+    }
+  };
+
   useImperativeHandle(ref, () => ({
     getApi: () => calendarRef.current?.getApi(),
+    changeView: switchToView,
   }));
 
   const calendarEvents = events.map((event) => ({
@@ -114,7 +175,7 @@ const Calendar = forwardRef(({ events, userColor = '#3779e6', timeFormat = '12h'
         {/* Row 1: < Title > */}
         <div className="flex items-center justify-center gap-3 w-full">
           <button 
-            onClick={() => calendarRef.current?.getApi()?.prev()}
+            onClick={handlePrev}
             className="p-1.5 rounded-lg border border-slate-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 hover:bg-slate-50 dark:hover:bg-neutral-700 text-slate-700 dark:text-neutral-300 transition-colors"
             aria-label="Previous"
           >
@@ -122,27 +183,31 @@ const Calendar = forwardRef(({ events, userColor = '#3779e6', timeFormat = '12h'
           </button>
           
           <div className="text-slate-900 dark:text-white flex items-center justify-center relative">
-            <DatePicker
-              selected={currentDate}
-              onChange={(date) => {
-                if (date) calendarRef.current?.getApi()?.gotoDate(date);
-              }}
-              dateFormat="MMMM yyyy"
-              showMonthYearPicker
-              popperPlacement="bottom"
-              wrapperClassName="calendar-header-datepicker-wrapper"
-              calendarClassName="calendar-header-popup"
-              customInput={
-                <button className="font-bold text-lg flex items-center gap-1.5 outline-none hover:opacity-80 transition-opacity">
-                  {currentDate.toLocaleString('default', { month: 'short', year: 'numeric' })}
-                  <svg className="w-3.5 h-3.5 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" /></svg>
-                </button>
-              }
-            />
+            {currentView === 'year' ? (
+              <span className="font-bold text-lg">{currentDate.getFullYear()}</span>
+            ) : (
+              <DatePicker
+                selected={currentDate}
+                onChange={(date) => {
+                  if (date) calendarRef.current?.getApi()?.gotoDate(date);
+                }}
+                dateFormat="MMMM yyyy"
+                showMonthYearPicker
+                popperPlacement="bottom"
+                wrapperClassName="calendar-header-datepicker-wrapper"
+                calendarClassName="calendar-header-popup"
+                customInput={
+                  <button className="font-bold text-lg flex items-center gap-1.5 outline-none hover:opacity-80 transition-opacity">
+                    {currentDate.toLocaleString('default', { month: 'short', year: 'numeric' })}
+                    <svg className="w-3.5 h-3.5 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" /></svg>
+                  </button>
+                }
+              />
+            )}
           </div>
 
           <button 
-            onClick={() => calendarRef.current?.getApi()?.next()}
+            onClick={handleNext}
             className="p-1.5 rounded-lg border border-slate-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 hover:bg-slate-50 dark:hover:bg-neutral-700 text-slate-700 dark:text-neutral-300 transition-colors"
             aria-label="Next"
           >
@@ -153,24 +218,24 @@ const Calendar = forwardRef(({ events, userColor = '#3779e6', timeFormat = '12h'
         {/* Row 2: Today & Views */}
         <div className="flex items-center gap-2 w-full">
           <button 
-            onClick={() => calendarRef.current?.getApi()?.today()}
+            onClick={handleToday}
             className="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-white dark:bg-neutral-800 hover:bg-slate-50 dark:hover:bg-neutral-700 text-slate-700 dark:text-neutral-200 border border-slate-200 dark:border-neutral-700 transition-colors shadow-xs flex-shrink-0"
           >
             Today
           </button>
 
           <div className="flex flex-1 bg-slate-100 dark:bg-neutral-800 rounded-lg p-0.5 border border-slate-200 dark:border-neutral-700">
-            {['dayGridMonth', 'timeGridWeek', 'timeGridDay'].map((view) => (
+            {['year', 'dayGridMonth', 'timeGridWeek', 'timeGridDay'].map((view) => (
               <button
                 key={view}
-                onClick={() => calendarRef.current?.getApi()?.changeView(view)}
+                onClick={() => switchToView(view)}
                 className={`flex-1 py-1.5 text-center text-xs font-semibold rounded-md transition-colors ${
                   currentView === view 
                     ? 'bg-white dark:bg-neutral-900 text-blue-600 dark:text-blue-400 shadow-xs' 
                     : 'text-slate-600 dark:text-neutral-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
-                {view === 'dayGridMonth' ? 'Month' : view === 'timeGridWeek' ? 'Week' : 'Day'}
+                {view === 'year' ? 'Year' : view === 'dayGridMonth' ? 'Month' : view === 'timeGridWeek' ? 'Week' : 'Day'}
               </button>
             ))}
           </div>
@@ -184,23 +249,23 @@ const Calendar = forwardRef(({ events, userColor = '#3779e6', timeFormat = '12h'
         <div className="flex items-center gap-2">
           <div className="flex bg-slate-50 dark:bg-neutral-800/80 rounded-lg p-0.5 border border-slate-200 dark:border-neutral-700">
             <button 
-              onClick={() => calendarRef.current?.getApi()?.prev()}
+              onClick={handlePrev}
               className="p-1 px-2.5 rounded-md hover:bg-white dark:hover:bg-neutral-700 text-slate-700 dark:text-neutral-300 transition-colors"
-              aria-label="Previous month"
+              aria-label="Previous"
             >
               <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7" /></svg>
             </button>
             <div className="w-px bg-slate-200 dark:bg-neutral-700 my-0.5 mx-0.5" />
             <button 
-              onClick={() => calendarRef.current?.getApi()?.next()}
+              onClick={handleNext}
               className="p-1 px-2.5 rounded-md hover:bg-white dark:hover:bg-neutral-700 text-slate-700 dark:text-neutral-300 transition-colors"
-              aria-label="Next month"
+              aria-label="Next"
             >
               <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" /></svg>
             </button>
           </div>
           <button 
-            onClick={() => calendarRef.current?.getApi()?.today()}
+            onClick={handleToday}
             className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-white dark:bg-neutral-800 hover:bg-slate-50 dark:hover:bg-neutral-700 text-slate-700 dark:text-neutral-200 border border-slate-200 dark:border-neutral-700 transition-colors shadow-xs"
           >
             Today
@@ -209,49 +274,68 @@ const Calendar = forwardRef(({ events, userColor = '#3779e6', timeFormat = '12h'
 
         {/* Center: Title / DatePicker */}
         <div className="text-slate-900 dark:text-white flex items-center justify-center relative">
-          <DatePicker
-            selected={currentDate}
-            onChange={(date) => {
-              if (date) calendarRef.current?.getApi()?.gotoDate(date);
-            }}
-            dateFormat="MMMM yyyy"
-            showMonthYearPicker
-            popperPlacement="bottom"
-            wrapperClassName="calendar-header-datepicker-wrapper"
-            calendarClassName="calendar-header-popup"
-            customInput={
-              <button className="font-bold text-xl flex items-center gap-2 outline-none hover:opacity-80 transition-opacity">
-                {currentDate.toLocaleString('default', { month: 'long', year: 'numeric' })}
-                <svg className="w-4 h-4 opacity-40" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" /></svg>
-              </button>
-            }
-          />
+          {currentView === 'year' ? (
+            <span className="font-bold text-xl">{currentDate.getFullYear()}</span>
+          ) : (
+            <DatePicker
+              selected={currentDate}
+              onChange={(date) => {
+                if (date) calendarRef.current?.getApi()?.gotoDate(date);
+              }}
+              dateFormat="MMMM yyyy"
+              showMonthYearPicker
+              popperPlacement="bottom"
+              wrapperClassName="calendar-header-datepicker-wrapper"
+              calendarClassName="calendar-header-popup"
+              customInput={
+                <button className="font-bold text-xl flex items-center gap-2 outline-none hover:opacity-80 transition-opacity">
+                  {currentDate.toLocaleString('default', { month: 'long', year: 'numeric' })}
+                  <svg className="w-4 h-4 opacity-40" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" /></svg>
+                </button>
+              }
+            />
+          )}
         </div>
 
         {/* Right: Views */}
         <div className="flex bg-slate-100 dark:bg-neutral-800 rounded-lg p-0.5 border border-slate-200 dark:border-neutral-700">
-          {['dayGridMonth', 'timeGridWeek', 'timeGridDay'].map((view) => (
+          {['year', 'dayGridMonth', 'timeGridWeek', 'timeGridDay'].map((view) => (
             <button
               key={view}
-              onClick={() => calendarRef.current?.getApi()?.changeView(view)}
+              onClick={() => switchToView(view)}
               className={`px-3 py-1 text-xs font-semibold rounded-md transition-colors ${
                 currentView === view 
                   ? 'bg-white dark:bg-neutral-900 text-blue-600 dark:text-blue-400 shadow-xs' 
                   : 'text-slate-600 dark:text-neutral-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
-              {view === 'dayGridMonth' ? 'Month' : view === 'timeGridWeek' ? 'Week' : 'Day'}
+              {view === 'year' ? 'Year' : view === 'dayGridMonth' ? 'Month' : view === 'timeGridWeek' ? 'Week' : 'Day'}
             </button>
           ))}
         </div>
       </div>
 
       <div className="mt-1 md:mt-0 pt-0 md:pt-4">
+        {currentView === 'year' ? (
+          <YearView
+            year={currentDate.getFullYear()}
+            events={events}
+            timezone={timezone}
+            onSelectMonth={(y, m) => {
+              const mm = String(m).padStart(2, '0');
+              switchToView('dayGridMonth', `${y}-${mm}-01`);
+            }}
+            onSelectDay={(dayKey) => {
+              switchToView('timeGridDay', dayKey);
+            }}
+          />
+        ) : (
         <FullCalendar
           ref={calendarRef}
       plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin, momentTimezonePlugin]}
       timeZone={timezone}
-      initialView="dayGridMonth"
+      initialView={currentView}
+      initialDate={mountDate}
       headerToolbar={false}
       events={calendarEvents}
       views={{
@@ -351,8 +435,16 @@ const Calendar = forwardRef(({ events, userColor = '#3779e6', timeFormat = '12h'
         // Find the "middle" date of the view to accurately determine the current month
         // ActiveStart/End might include dates from prev/next months
         const midPointMs = (dateInfo.view.activeStart.getTime() + dateInfo.view.activeEnd.getTime()) / 2;
-        setCurrentDate(new Date(midPointMs));
+        const midDate = new Date(midPointMs);
+        setCurrentDate(midDate);
         setCurrentView(dateInfo.view.type);
+        if (onViewDateChange) {
+          const activeDateStr =
+            dateInfo.view.type === 'timeGridDay' || dateInfo.view.type === 'timeGridWeek'
+              ? dateInfo.startStr.slice(0, 10)
+              : formatDateParam(midDate);
+          onViewDateChange(activeDateStr, dateInfo.view.type);
+        }
         if (onDatesSet) {
           onDatesSet(dateInfo.start, dateInfo.end);
         }
@@ -420,6 +512,7 @@ const Calendar = forwardRef(({ events, userColor = '#3779e6', timeFormat = '12h'
       eventLongPressDelay={250}
         selectLongPressDelay={250}
         />
+        )}
       </div>
     </div>
   );
