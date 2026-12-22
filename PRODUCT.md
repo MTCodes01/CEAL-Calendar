@@ -61,8 +61,9 @@
 - **Event Audit Logs:** System tracks who created the event and records `updated_by` attribution and `DeletedEventLog` for accountability.
 
 ### 4.3 Interactive Calendar Interface
-- **FullCalendar Engine:** High-performance Month, Week, and Day views with fluid responsive layouts.
-- **Custom Collegiate Toolbar:** Quick navigation (`Today`, chevron month increment/decrement, dropdown month-year selector, view switcher).
+- **FullCalendar Engine & Optimized Year View:** High-performance Month, Week, and Day views alongside a responsive 12-month `YearView` with per-month event counts, club color indicators, and quick drill-down to any month or day.
+- **Shareable Deep Links & Bitfield Club Filters:** Share links targeting a specific year, month, week, or day (`?year=`, `?month=`, `?day=`, `?view=week`) combined with a compact `BigInt` bitfield integer (`?filters=22`) when a club subset is selected. Unauthenticated visitors automatically enter Guest View, and the URL resets cleanly to `/calendar` after restoring state.
+- **Custom Collegiate Toolbar:** Quick navigation (`Today`, chevron increment/decrement, dropdown month-year selector, `Year | Month | Week | Day` switcher, and `Share` button).
 - **Responsive Club Filter Sidebar:**
   - Tree-structured checkbox list with parent-child relationship indicators.
   - "Select All" and "Clear None" bulk filters.
@@ -94,12 +95,12 @@
 - **Styling:** Tailwind CSS with custom design tokens, dark mode class strategy, and custom scrollbars.
 - **Calendar Core:** FullCalendar (`@fullcalendar/react`, `@fullcalendar/daygrid`, `@fullcalendar/timegrid`, `@fullcalendar/interaction`).
 - **Icons & UI:** Heroicons SVG icons, `react-datepicker`, and custom toast notification system.
-- **Utilities:** Custom fuzzy search algorithm (`fuzzySearch.js`), contrast calculator (`colorUtils.js`), and HTML2Canvas/jsPDF integration.
+- **Utilities:** Custom fuzzy search algorithm (`fuzzySearch.js`), contrast calculator (`colorUtils.js`), calendar URL parameter parser (`dateUtils.js`), `BigInt` club filter bitfield codec (`filterBitfield.js`), and HTML2Canvas/jsPDF integration.
 
 ### Backend
 - **Framework:** Django 5 & Django REST Framework (DRF).
 - **Database:** PostgreSQL (with SQLite for local development/testing).
-- **Asynchronous Task Queue:** Celery with Redis broker for daily digests and event notifications.
+- **Caching & Asynchronous Task Queue:** Redis caching for serialized event lists, club hierarchies, and deterministic club-ID bitfield mappings, alongside Celery with Redis broker for daily digests and event notifications.
 - **Authentication:** DRF SimpleJWT with token lifecycle management.
 - **Security:** Encrypted club sender passwords, rate-limited auth endpoints, and strict permission classes (`IsSuperAdmin`, `IsStaffOrClubLead`).
 

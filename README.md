@@ -5,7 +5,8 @@ A full-stack web application for managing college club events with real-time cal
 ## 🚀 Features
 
 - **User Authentication**: JWT-based login/signup with email verification
-- **Interactive Calendar**: Monthly, weekly, and daily views using FullCalendar
+- **Interactive Calendar**: Year, month, week, and daily views using FullCalendar and a custom 12-month YearView
+- **Shareable Deep Links & Bitfield Filters**: Share links for specific years, months, weeks, or days (`?year=`, `?month=`, `?day=`, `?view=week`) with bitfield-encoded club filters (`?filters=`), automatic guest-view fallback for unauthenticated visitors, and clean URL reset after load
 - **Event Management**: Create, edit, and delete events with datetime and location support
 - **Role-Based Permissions**: Users can be assigned to main clubs, sub-clubs, and additional clubs.
 - **Club Hierarchy**: Create, edit, search, and drag-and-drop club hierarchies from the Admin Dashboard.
@@ -144,7 +145,7 @@ A full-stack web application for managing college club events with real-time cal
 - `GET /api/clubs/` - List all clubs (public)
 
 ### Events
-- `GET /api/events/?start=YYYY-MM-DD&end=YYYY-MM-DD&clubs=1,2,3` - List events
+- `GET /api/events/?start=YYYY-MM-DD&end=YYYY-MM-DD&filters=<bitfield>` - List events (supports bitfield integer `filters` or legacy `clubs=1,2,3`, backed by Redis caching)
 - `POST /api/events/` - Create event (club auto-filled)
 - `PUT /api/events/{id}/` - Update event (requires club membership)
 - `DELETE /api/events/{id}/` - Delete event (requires club membership)
