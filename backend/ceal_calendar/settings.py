@@ -128,7 +128,7 @@ AUTH_PASSWORD_VALIDATORS = [
 PASSWORD_RESET_TIMEOUT = 900  # 15 minutes
 
 # Application Version
-APP_VERSION = "1.1.1"
+APP_VERSION = "1.1.2"
 
 # Internationalization
 LANGUAGE_CODE = 'en-us'
