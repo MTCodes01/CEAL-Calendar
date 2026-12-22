@@ -6,6 +6,7 @@ from django.utils.dateparse import parse_datetime
 from .models import Event
 from .serializers import EventSerializer, EventCreateSerializer
 from .permissions import IsClubMemberOrReadOnly, IsSameClubMember
+from .filter_bitfield import decode_filter_bitfield
 
 logger = logging.getLogger(__name__)
 
@@ -46,6 +47,7 @@ class EventViewSet(viewsets.ModelViewSet):
         start_param = request.query_params.get('start', '')
         end_param = request.query_params.get('end', '')
         clubs_param = request.query_params.get('clubs', '')
+        filters_param = request.query_params.get('filters', '')
         page_param = request.query_params.get('page', '1')
         
         # Get current events cache version to handle global invalidation gracefully
@@ -55,7 +57,7 @@ class EventViewSet(viewsets.ModelViewSet):
             cache.set('events_cache_version', version, timeout=None)
             
         # Hash the parameters to keep the cache key short and safe
-        key_raw = f"{version}_{start_param}_{end_param}_{clubs_param}_{page_param}"
+        key_raw = f"{version}_{start_param}_{end_param}_{clubs_param}_{filters_param}_{page_param}"
         key_hash = hashlib.md5(key_raw.encode('utf-8')).hexdigest()
         cache_key = f"events_list_{key_hash}"
         
@@ -79,6 +81,7 @@ class EventViewSet(viewsets.ModelViewSet):
         # Get query parameters
         start_param = self.request.query_params.get('start', None)
         end_param = self.request.query_params.get('end', None)
+        filters_param = self.request.query_params.get('filters', None)
         club_ids = self.request.query_params.get('clubs', None)
         
         # Filter by date range (for calendar view)
@@ -96,8 +99,13 @@ class EventViewSet(viewsets.ModelViewSet):
             except (ValueError, TypeError):
                 logger.warning("Invalid date params: start=%s, end=%s", start_param, end_param)
         
-        # Filter by club IDs
-        if club_ids:
+        # Filter by bitfield integer (?filters=22), falling back to legacy ?clubs=1,2,3
+        decoded_club_ids = decode_filter_bitfield(filters_param)
+        if decoded_club_ids is not None:
+            if not decoded_club_ids:
+                return queryset.none()
+            queryset = queryset.filter(club_id__in=decoded_club_ids)
+        elif club_ids:
             club_id_list = [int(cid) for cid in club_ids.split(',') if cid.isdigit()]
             if club_id_list:
                 queryset = queryset.filter(club_id__in=club_id_list)
