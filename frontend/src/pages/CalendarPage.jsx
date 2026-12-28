@@ -321,7 +321,7 @@ export default function CalendarPage() {
           start: new Date(y, 0, 1),
           end: new Date(y + 1, 0, 1),
         };
-        await exportToPDF(events, selectedClubs, dateRange, 'dayGridMonth', theme, user?.time_format || '12h', user?.timezone || 'Asia/Kolkata');
+        await exportToPDF(events, selectedClubs, dateRange, 'year', theme, user?.time_format || '12h', user?.timezone || 'Asia/Kolkata');
         return;
       }
       const currentView = calendarApi.view;

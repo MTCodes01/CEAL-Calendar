@@ -22,6 +22,176 @@ const getContrastColor = (rgb) => {
 };
 
 /**
+ * Draws a 12-month (3x4) annual calendar grid for Year View
+ */
+const drawYearGrid = (doc, events, dateRange, options, themeColors, timezone) => {
+  const { margin, gridWidth, pageWidth } = options;
+  const year = new Date(dateRange.start).getFullYear();
+
+  // Title & subtitle
+  doc.setFontSize(22);
+  doc.setFont('helvetica', 'bold');
+  doc.setTextColor(...themeColors.textPrimary);
+  doc.text(`${year} Annual Calendar`, pageWidth / 2, 18, { align: 'center' });
+
+  doc.setFontSize(9);
+  doc.setFont('helvetica', 'normal');
+  doc.setTextColor(...themeColors.textSecondary);
+  doc.text(
+    `${events.length} Scheduled Event${events.length === 1 ? '' : 's'}`,
+    pageWidth / 2,
+    24,
+    { align: 'center' }
+  );
+
+  // Pre-index events by YYYY-MM-DD in target timezone and count per month
+  const toKey = (dateInput) => {
+    const d = new Date(dateInput);
+    if (Number.isNaN(d.getTime())) return null;
+    try {
+      return new Intl.DateTimeFormat('en-CA', {
+        timeZone: timezone || 'Asia/Kolkata',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+      }).format(d);
+    } catch {
+      const yy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      return `${yy}-${mm}-${dd}`;
+    }
+  };
+
+  const eventsByDay = new Map();
+  const monthCounts = Array(12).fill(0);
+  const yearStartMs = new Date(year, 0, 1).getTime();
+  const yearEndMs = new Date(year, 11, 31).getTime();
+
+  events.forEach((ev) => {
+    const sKey = toKey(ev.start);
+    if (!sKey) return;
+    const eKey = ev.end ? toKey(ev.end) : sKey;
+    const [sy, sm, sd] = sKey.split('-').map(Number);
+    const [ey, em, ed] = (eKey || sKey).split('-').map(Number);
+
+    const rangeStart = new Date(Math.max(new Date(sy, sm - 1, sd).getTime(), yearStartMs));
+    const rangeEnd = new Date(Math.min(new Date(ey, em - 1, ed).getTime(), yearEndMs));
+    if (rangeStart > rangeEnd) return;
+
+    const seenMonths = new Set();
+    const cursor = new Date(rangeStart);
+    while (cursor <= rangeEnd) {
+      const key = `${cursor.getFullYear()}-${String(cursor.getMonth() + 1).padStart(2, '0')}-${String(cursor.getDate()).padStart(2, '0')}`;
+      if (!eventsByDay.has(key)) eventsByDay.set(key, []);
+      eventsByDay.get(key).push(ev);
+      seenMonths.add(cursor.getMonth());
+      cursor.setDate(cursor.getDate() + 1);
+    }
+    seenMonths.forEach((mIdx) => {
+      monthCounts[mIdx] += 1;
+    });
+  });
+
+  const monthNames = [
+    'January', 'February', 'March', 'April', 'May', 'June',
+    'July', 'August', 'September', 'October', 'November', 'December',
+  ];
+  const weekDays = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+
+  const cols = 3;
+  const colGap = 5;
+  const rowGap = 5;
+  const cardW = (gridWidth - colGap * (cols - 1)) / cols;
+  const cardH = 54;
+  const startY = 30;
+
+  for (let m = 0; m < 12; m++) {
+    const col = m % cols;
+    const row = Math.floor(m / cols);
+    const cx = margin + col * (cardW + colGap);
+    const cy = startY + row * (cardH + rowGap);
+
+    // Card background & border
+    doc.setFillColor(...themeColors.surface);
+    doc.setDrawColor(...themeColors.border);
+    doc.setLineWidth(0.25);
+    doc.roundedRect(cx, cy, cardW, cardH, 2, 2, 'FD');
+
+    // Month header
+    doc.setFontSize(8.5);
+    doc.setFont('helvetica', 'bold');
+    doc.setTextColor(...themeColors.textPrimary);
+    doc.text(monthNames[m], cx + 3, cy + 5.5);
+
+    const mCount = monthCounts[m];
+    if (mCount > 0) {
+      const badgeText = `${mCount}`;
+      doc.setFontSize(6);
+      doc.setFont('helvetica', 'bold');
+      const bw = Math.max(5.5, doc.getTextWidth(badgeText) + 3);
+      doc.setFillColor(37, 99, 235);
+      doc.roundedRect(cx + cardW - bw - 3, cy + 2, bw, 4.2, 1.5, 1.5, 'F');
+      doc.setTextColor(255, 255, 255);
+      doc.text(badgeText, cx + cardW - 3 - bw / 2, cy + 5, { align: 'center' });
+    }
+
+    // Divider under month header
+    doc.setDrawColor(...themeColors.border);
+    doc.setLineWidth(0.15);
+    doc.line(cx + 2.5, cy + 7.5, cx + cardW - 2.5, cy + 7.5);
+
+    const innerX = cx + 2.5;
+    const innerW = cardW - 5;
+    const cellW = innerW / 7;
+
+    // Weekday headers
+    doc.setFontSize(5.5);
+    doc.setFont('helvetica', 'bold');
+    doc.setTextColor(...themeColors.textSecondary);
+    weekDays.forEach((wd, wdIdx) => {
+      doc.text(wd, innerX + wdIdx * cellW + cellW / 2, cy + 11.5, { align: 'center' });
+    });
+
+    // Days grid (up to 6 rows)
+    const firstDow = new Date(year, m, 1).getDay();
+    const daysInMonth = new Date(year, m + 1, 0).getDate();
+    const cellH = 6.3;
+    const daysStartY = cy + 13.5;
+
+    for (let d = 1; d <= daysInMonth; d++) {
+      const slot = firstDow + (d - 1);
+      const rIdx = Math.floor(slot / 7);
+      const cIdx = slot % 7;
+      const dx = innerX + cIdx * cellW;
+      const dy = daysStartY + rIdx * cellH;
+
+      const dayKey = `${year}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      const dayEvents = eventsByDay.get(dayKey) || [];
+
+      if (dayEvents.length > 0) {
+        const rgb = hexToRgb(dayEvents[0].club?.color);
+        doc.setFillColor(...rgb);
+        doc.roundedRect(dx + 0.6, dy, cellW - 1.2, cellH - 0.8, 1, 1, 'F');
+
+        const contrast = getContrastColor(rgb);
+        doc.setTextColor(...contrast);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(6);
+        doc.text(`${d}`, dx + cellW / 2, dy + 3.8, { align: 'center' });
+      } else {
+        doc.setTextColor(...themeColors.textSecondary);
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(6);
+        doc.text(`${d}`, dx + cellW / 2, dy + 3.8, { align: 'center' });
+      }
+    }
+  }
+
+  return startY + 4 * cardH + 3 * rowGap;
+};
+
+/**
  * Draws a traditional calendar grid for Month View with badge-style IDs
  */
 const drawMonthGrid = (doc, events, dateRange, options, themeColors) => {
@@ -343,7 +513,20 @@ export const exportToPDF = async (events, selectedClubs, dateRange, viewType, th
   });
 
   let lastY;
-  if (viewType === 'dayGridMonth') {
+  if (viewType === 'year') {
+    drawYearGrid(doc, filteredEvents, dateRange, options, themeColors, timezone);
+    if (filteredEvents.length > 0) {
+      doc.addPage();
+      const year = new Date(dateRange.start).getFullYear();
+      doc.setFontSize(14);
+      doc.setFont('helvetica', 'bold');
+      doc.setTextColor(...themeColors.textPrimary);
+      doc.text(`${year} Event Schedule`, pageWidth / 2, 16, { align: 'center' });
+      lastY = 10;
+    } else {
+      lastY = 260;
+    }
+  } else if (viewType === 'dayGridMonth') {
     lastY = drawMonthGrid(doc, filteredEvents, dateRange, options, themeColors);
   } else {
     lastY = drawScheduleTimeline(doc, filteredEvents, dateRange, options, themeColors, timeFormat);
@@ -362,29 +545,31 @@ export const exportToPDF = async (events, selectedClubs, dateRange, viewType, th
       : '-'
   ]);
 
-  doc.autoTable({
-    startY: lastY + 15,
-    head: [['ID', 'Event Title', 'Start', 'End', 'Main Club', 'Sub Club', 'Collaborating Clubs']],
-    body: tableRows,
-    theme: 'grid',
-    headStyles: { 
-      fillColor: themeColors.theme === 'dark' ? [11, 15, 24] : [51, 65, 85], 
-      textColor: themeColors.theme === 'dark' ? [245, 247, 250] : [255, 255, 255] 
-    },
-    bodyStyles: { 
-      fillColor: themeColors.tableBody, 
-      textColor: themeColors.tableText, 
-      fontSize: 7 
-    },
-    alternateRowStyles: { 
-      fillColor: themeColors.tableAlt 
-    },
-    styles: { 
-      lineColor: themeColors.border 
-    },
-    columnStyles: { 6: { cellWidth: 40 } },
-    margin: { left: 12, right: 12 }
-  });
+  if (viewType !== 'year' || tableRows.length > 0) {
+    doc.autoTable({
+      startY: lastY + 15,
+      head: [['ID', 'Event Title', 'Start', 'End', 'Main Club', 'Sub Club', 'Collaborating Clubs']],
+      body: tableRows,
+      theme: 'grid',
+      headStyles: { 
+        fillColor: themeColors.theme === 'dark' ? [11, 15, 24] : [51, 65, 85], 
+        textColor: themeColors.theme === 'dark' ? [245, 247, 250] : [255, 255, 255] 
+      },
+      bodyStyles: { 
+        fillColor: themeColors.tableBody, 
+        textColor: themeColors.tableText, 
+        fontSize: 7 
+      },
+      alternateRowStyles: { 
+        fillColor: themeColors.tableAlt 
+      },
+      styles: { 
+        lineColor: themeColors.border 
+      },
+      columnStyles: { 6: { cellWidth: 40 } },
+      margin: { left: 12, right: 12 }
+    });
+  }
 
   // Generate dynamic filename based on dateRange and viewType
   const formatFileNameDate = (date) => {
@@ -398,7 +583,10 @@ export const exportToPDF = async (events, selectedClubs, dateRange, viewType, th
   const startStr = formatFileNameDate(dateRange.start);
   let fileName;
 
-  if (viewType === 'timeGridDay') {
+  if (viewType === 'year') {
+    const year = new Date(dateRange.start).getFullYear();
+    fileName = `CEAL_Calendar_${year}.pdf`;
+  } else if (viewType === 'timeGridDay') {
     fileName = `CEAL_Calendar_${startStr}.pdf`;
   } else if (viewType === 'timeGridWeek') {
     const endStr = formatFileNameDate(new Date(dateRange.end).getTime() - 86400000); // Subtract 1 day because FC end is exclusive
