@@ -192,102 +192,124 @@ const drawYearGrid = (doc, events, dateRange, options, themeColors, timezone) =>
 };
 
 /**
- * Draws a traditional calendar grid for Month View with badge-style IDs
+ * Draws a traditional calendar grid for Month View with rounded card styling and badge-style IDs
  */
 const drawMonthGrid = (doc, events, dateRange, options, themeColors) => {
-  const { margin, gridTop, gridWidth, pageWidth } = options;
+  const { margin, gridWidth, pageWidth } = options;
   const start = new Date(dateRange.start);
   const end = new Date(dateRange.end);
-  
-  // Title
+  const midDate = new Date((start.getTime() + end.getTime()) / 2);
+
+  // Title & Subtitle
   doc.setFontSize(22);
+  doc.setFont('helvetica', 'bold');
   doc.setTextColor(...themeColors.textPrimary);
-  const monthTitle = start.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
-  doc.text(monthTitle, pageWidth / 2, 20, { align: 'center' });
+  const monthTitle = midDate.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+  doc.text(monthTitle, pageWidth / 2, 18, { align: 'center' });
+
+  doc.setFontSize(9);
+  doc.setFont('helvetica', 'normal');
+  doc.setTextColor(...themeColors.textSecondary);
+  doc.text(
+    `${events.length} Scheduled Event${events.length === 1 ? '' : 's'}`,
+    pageWidth / 2,
+    24,
+    { align: 'center' }
+  );
 
   // Grid Settings
   const dayLabels = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   const colWidth = gridWidth / 7;
-  
+  const gridTop = 32;
+  const headerH = 8;
+
   // Calculate Rows
   const diffTime = Math.abs(end - start);
   const totalDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
   const rowCount = Math.ceil(totalDays / 7);
-  const rowHeight = Math.min(25, 140 / rowCount);
-  const gridHeight = rowCount * rowHeight;
+  const rowHeight = Math.min(24, 132 / rowCount);
+  const gridHeight = headerH + rowCount * rowHeight;
 
-  // Grid Background
-  doc.setFillColor(...themeColors.surface); 
-  doc.rect(margin, gridTop, gridWidth, gridHeight, 'F');
-  
-  // Day Headers
-  doc.setDrawColor(...themeColors.border); 
-  doc.setLineWidth(0.1);
-  doc.setFontSize(8);
+  // Outer Rounded Card
+  doc.setFillColor(...themeColors.surface);
+  doc.setDrawColor(...themeColors.border);
+  doc.setLineWidth(0.25);
+  doc.roundedRect(margin, gridTop, gridWidth, gridHeight, 2, 2, 'FD');
+
+  // Weekday Header Row
+  doc.setFontSize(7.5);
+  doc.setFont('helvetica', 'bold');
   doc.setTextColor(...themeColors.textSecondary);
   dayLabels.forEach((label, i) => {
     const x = margin + i * colWidth;
-    doc.text(label, x + colWidth / 2, gridTop + 5, { align: 'center' });
-    doc.line(x, gridTop, x, gridTop + gridHeight);
+    doc.text(label, x + colWidth / 2, gridTop + 5.5, { align: 'center' });
+    if (i > 0) {
+      doc.setDrawColor(...themeColors.border);
+      doc.setLineWidth(0.15);
+      doc.line(x, gridTop, x, gridTop + gridHeight);
+    }
   });
-  doc.line(margin + gridWidth, gridTop, margin + gridWidth, gridTop + gridHeight);
+  doc.setDrawColor(...themeColors.border);
+  doc.setLineWidth(0.2);
+  doc.line(margin, gridTop + headerH, margin + gridWidth, gridTop + headerH);
 
   // Render Day Cells
-  for (let r = 0; r <= rowCount; r++) {
-    const y = gridTop + r * rowHeight;
-    doc.line(margin, y, margin + gridWidth, y);
-    
-    if (r < rowCount) {
-      for (let c = 0; c < 7; c++) {
-        const dIdx = r * 7 + c;
-        if (dIdx < totalDays) {
-          const d = new Date(start);
-          d.setDate(d.getDate() + dIdx);
-          const x = margin + c * colWidth;
-          
-          // Date Number
-          doc.setFontSize(6);
-          doc.setTextColor(...themeColors.textSecondary);
-          doc.text(`${d.getDate()}`, x + colWidth - 2, y + 4, { align: 'right' });
-          
-          // Render events as small square badges in a grid
-          const dayEvents = events.filter(e => {
-            const eStart = new Date(e.start);
-            const eEnd = new Date(e.end || e.start);
-            const dStart = new Date(d); dStart.setHours(0,0,0,0);
-            const dEnd = new Date(d); dEnd.setHours(23,59,59,999);
-            return eStart <= dEnd && eEnd >= dStart;
-          });
+  for (let r = 0; r < rowCount; r++) {
+    const y = gridTop + headerH + r * rowHeight;
+    if (r > 0) {
+      doc.setDrawColor(...themeColors.border);
+      doc.setLineWidth(0.15);
+      doc.line(margin, y, margin + gridWidth, y);
+    }
 
-          // Draw Badge Grid
-          const badgeSize = 5;
-          const badgeMargin = 1;
-          const startX = x + 2;
-          const startY = y + 6;
-          const badgesPerRow = Math.floor((colWidth - 4) / (badgeSize + badgeMargin));
+    for (let c = 0; c < 7; c++) {
+      const dIdx = r * 7 + c;
+      if (dIdx < totalDays) {
+        const d = new Date(start);
+        d.setDate(d.getDate() + dIdx);
+        const x = margin + c * colWidth;
+        const isCurrentMonth = d.getMonth() === midDate.getMonth();
 
-          dayEvents.forEach((e, eIdx) => {
-            const row = Math.floor(eIdx / badgesPerRow);
-            const col = eIdx % badgesPerRow;
-            
-            const bx = startX + col * (badgeSize + badgeMargin);
-            const by = startY + row * (badgeSize + badgeMargin);
-            
-            // Limit drawing to cell area
-            if (by + badgeSize < y + rowHeight - 2) {
-              const rgb = hexToRgb(e.club?.color);
-              doc.setFillColor(...rgb);
-              doc.rect(bx, by, badgeSize, badgeSize, 'F');
-              
-              const textColor = getContrastColor(rgb);
-              doc.setTextColor(...textColor);
-              doc.setFontSize(4);
-              doc.setFont("helvetica", "bold");
-              doc.text(`#${e._displayId}`, bx + badgeSize / 2, by + badgeSize / 2 + 1.2, { align: 'center' });
-              doc.setFont("helvetica", "normal");
-            }
-          });
-        }
+        // Date Number
+        doc.setFontSize(6.5);
+        doc.setFont('helvetica', isCurrentMonth ? 'bold' : 'normal');
+        doc.setTextColor(...(isCurrentMonth ? themeColors.textPrimary : themeColors.textSecondary));
+        doc.text(`${d.getDate()}`, x + colWidth - 2.2, y + 4.5, { align: 'right' });
+
+        // Render events as rounded square badges
+        const dayEvents = events.filter(e => {
+          const eStart = new Date(e.start);
+          const eEnd = new Date(e.end || e.start);
+          const dStart = new Date(d); dStart.setHours(0,0,0,0);
+          const dEnd = new Date(d); dEnd.setHours(23,59,59,999);
+          return eStart <= dEnd && eEnd >= dStart;
+        });
+
+        const badgeSize = 5.2;
+        const badgeMargin = 1;
+        const startX = x + 2;
+        const startY = y + 6.5;
+        const badgesPerRow = Math.max(1, Math.floor((colWidth - 4) / (badgeSize + badgeMargin)));
+
+        dayEvents.forEach((e, eIdx) => {
+          const row = Math.floor(eIdx / badgesPerRow);
+          const col = eIdx % badgesPerRow;
+          const bx = startX + col * (badgeSize + badgeMargin);
+          const by = startY + row * (badgeSize + badgeMargin);
+
+          if (by + badgeSize < y + rowHeight - 1.5) {
+            const rgb = hexToRgb(e.club?.color);
+            doc.setFillColor(...rgb);
+            doc.roundedRect(bx, by, badgeSize, badgeSize, 1, 1, 'F');
+
+            const textColor = getContrastColor(rgb);
+            doc.setTextColor(...textColor);
+            doc.setFontSize(4.2);
+            doc.setFont('helvetica', 'bold');
+            doc.text(`#${e._displayId}`, bx + badgeSize / 2, by + badgeSize / 2 + 1.2, { align: 'center' });
+            doc.setFont('helvetica', 'normal');
+          }
+        });
       }
     }
   }
@@ -296,50 +318,77 @@ const drawMonthGrid = (doc, events, dateRange, options, themeColors) => {
 };
 
 /**
- * Draws the high-fidelity vertical timeline (Week & Day Views)
+ * Draws the high-fidelity vertical timeline (Week & Day Views) with unified card styling
  */
 const drawScheduleTimeline = (doc, events, dateRange, options, themeColors, timeFormat) => {
-  const { margin, gridTop, gridWidth, pageWidth } = options;
+  const { margin, gridWidth, pageWidth } = options;
   const gutterWidth = 18;
-  const timelineHeight = 150;
+  const timelineHeight = 136;
   const hourHeight = timelineHeight / 24;
-  const allDayHeight = 10;
-  
+  const allDayHeight = 9;
+  const headerH = 8;
+  const gridTop = 32;
+
   const startLimit = new Date(dateRange.start);
   const endLimit = new Date(dateRange.end);
-  
-  // Title
-  doc.setFontSize(22);
-  doc.setTextColor(...themeColors.textPrimary);
+  const displayEnd = new Date(endLimit.getTime() - 1);
+
   const diffTime = Math.abs(endLimit - startLimit);
   const actualDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) || 1;
-  
-  const titleText = actualDays > 1 
-    ? `${startLimit.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} - ${endLimit.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}`
+
+  // Title & Subtitle
+  doc.setFontSize(22);
+  doc.setFont('helvetica', 'bold');
+  doc.setTextColor(...themeColors.textPrimary);
+  const titleText = actualDays > 1
+    ? `${startLimit.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} - ${displayEnd.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}`
     : startLimit.toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' });
-  doc.text(titleText, pageWidth / 2, 20, { align: 'center' });
+  doc.text(titleText, pageWidth / 2, 18, { align: 'center' });
 
-  // Surfaces
-  doc.setFillColor(...themeColors.surface); 
-  doc.rect(margin, gridTop, gridWidth, timelineHeight + allDayHeight, 'F');
-  
-  // Different color for Gutter in Dark mode, but maybe same for Light?
-  const gutterColor = themeColors.theme === 'dark' ? [15, 23, 42] : [241, 245, 249];
-  doc.setFillColor(...gutterColor); 
-  doc.rect(margin, gridTop, gutterWidth, timelineHeight + allDayHeight, 'F');
-
-  doc.setDrawColor(...themeColors.border); 
-  doc.setLineWidth(0.1);
-  doc.line(margin, gridTop + allDayHeight, margin + gridWidth, gridTop + allDayHeight);
-  
-  doc.setFontSize(7);
+  doc.setFontSize(9);
+  doc.setFont('helvetica', 'normal');
   doc.setTextColor(...themeColors.textSecondary);
-  doc.text('all-day', margin + 2, gridTop + 6);
+  doc.text(
+    `${events.length} Scheduled Event${events.length === 1 ? '' : 's'}`,
+    pageWidth / 2,
+    24,
+    { align: 'center' }
+  );
+
+  const totalCardH = headerH + allDayHeight + timelineHeight;
+  const bodyTop = gridTop + headerH;
+
+  // Outer Rounded Card
+  doc.setFillColor(...themeColors.surface);
+  doc.setDrawColor(...themeColors.border);
+  doc.setLineWidth(0.25);
+  doc.roundedRect(margin, gridTop, gridWidth, totalCardH, 2, 2, 'FD');
+
+  // Gutter background (below day header)
+  const gutterColor = themeColors.theme === 'dark' ? [15, 23, 42] : [241, 245, 249];
+  doc.setFillColor(...gutterColor);
+  doc.rect(margin + 0.2, bodyTop, gutterWidth - 0.2, allDayHeight + timelineHeight - 0.2, 'F');
+
+  // Header divider & all-day divider
+  doc.setDrawColor(...themeColors.border);
+  doc.setLineWidth(0.2);
+  doc.line(margin, bodyTop, margin + gridWidth, bodyTop);
+  doc.setLineWidth(0.15);
+  doc.line(margin, bodyTop + allDayHeight, margin + gridWidth, bodyTop + allDayHeight);
+
+  doc.setFontSize(6.5);
+  doc.setFont('helvetica', 'bold');
+  doc.setTextColor(...themeColors.textSecondary);
+  doc.text('all-day', margin + 2, bodyTop + 5.8);
 
   for (let i = 0; i <= 24; i++) {
-    const y = gridTop + allDayHeight + (i * hourHeight);
-    doc.line(margin + gutterWidth, y, margin + gridWidth, y);
-    
+    const y = bodyTop + allDayHeight + (i * hourHeight);
+    if (i > 0 && i < 24) {
+      doc.setDrawColor(...themeColors.border);
+      doc.setLineWidth(0.1);
+      doc.line(margin + gutterWidth, y, margin + gridWidth, y);
+    }
+
     let label;
     if (timeFormat === '12h') {
       label = i === 0 ? '12 am' : i < 12 ? `${i} am` : i === 12 ? '12 pm' : `${i - 12} pm`;
@@ -348,9 +397,10 @@ const drawScheduleTimeline = (doc, events, dateRange, options, themeColors, time
     }
 
     if (i < 24) {
-      doc.setFontSize(7);
+      doc.setFontSize(6);
+      doc.setFont('helvetica', 'normal');
       doc.setTextColor(...themeColors.textSecondary);
-      doc.text(label, margin + 2, y + 2);
+      doc.text(label, margin + 2, y + 3.2);
     }
   }
 
@@ -361,14 +411,17 @@ const drawScheduleTimeline = (doc, events, dateRange, options, themeColors, time
     currentDayStart.setDate(currentDayStart.getDate() + dIdx);
     currentDayStart.setHours(0,0,0,0);
     const dayX = margin + gutterWidth + (dIdx * colWidth);
-    if (dIdx > 0) doc.line(dayX, gridTop, dayX, gridTop + timelineHeight + allDayHeight);
+    doc.setDrawColor(...themeColors.border);
+    doc.setLineWidth(0.15);
+    doc.line(dayX, gridTop, dayX, gridTop + totalCardH);
 
-    doc.setFontSize(actualDays > 7 ? 4 : 6);
-    doc.setTextColor(...themeColors.textSecondary);
-    const dayLabel = actualDays > 7 
+    doc.setFontSize(actualDays > 7 ? 5 : 7);
+    doc.setFont('helvetica', 'bold');
+    doc.setTextColor(...themeColors.textPrimary);
+    const dayLabel = actualDays > 7
       ? `${currentDayStart.getDate()}`
       : currentDayStart.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric' });
-    doc.text(dayLabel, dayX + (colWidth / 2), gridTop - 3, { align: 'center' });
+    doc.text(dayLabel, dayX + (colWidth / 2), gridTop + 5.5, { align: 'center' });
 
     const currentDayEnd = new Date(currentDayStart);
     currentDayEnd.setHours(23, 59, 59, 999);
@@ -401,41 +454,42 @@ const drawScheduleTimeline = (doc, events, dateRange, options, themeColors, time
     });
 
     const totalLanes = lanes.length || 1;
-    const lWidth = (colWidth - 0.2) / totalLanes;
+    const lWidth = (colWidth - 0.8) / totalLanes;
 
     tEvents.forEach(e => {
-      const y = gridTop + allDayHeight + (e._sMin / 60) * hourHeight;
-      const h = Math.max(2, ((e._eMin - e._sMin) / 60) * hourHeight);
-      const x = dayX + (e._lane * lWidth) + 0.1;
-      const w = lWidth - 0.2;
+      const y = bodyTop + allDayHeight + (e._sMin / 60) * hourHeight;
+      const h = Math.max(2.5, ((e._eMin - e._sMin) / 60) * hourHeight);
+      const x = dayX + (e._lane * lWidth) + 0.4;
+      const w = Math.max(1.5, lWidth - 0.4);
 
       const rgb = hexToRgb(e.club?.color);
       doc.setFillColor(...rgb);
-      doc.rect(x, y, w, h, 'F');
-      
+      doc.roundedRect(x, y, w, h, 0.8, 0.8, 'F');
+
       const textColor = getContrastColor(rgb);
       doc.setTextColor(...textColor);
-      doc.setFontSize(Math.min(6, lWidth * 1.5));
+      doc.setFontSize(Math.min(6, Math.max(3.5, lWidth * 1.3)));
       if (h > 3 && w > 2) {
-        doc.setFont("helvetica", "bold");
+        doc.setFont('helvetica', 'bold');
         doc.text(`#${e._displayId}`, x + (w / 2), y + (h / 2) + 0.8, { align: 'center' });
       }
     });
 
     if (adEvents.length) {
-      const adW = (colWidth - 0.2) / adEvents.length;
+      const adW = (colWidth - 0.8) / adEvents.length;
       adEvents.forEach((e, i) => {
         const rgb = hexToRgb(e.club?.color);
         doc.setFillColor(...rgb);
-        doc.rect(dayX + (i * adW) + 0.1, gridTop + 2, adW - 0.1, 6, 'F');
+        doc.roundedRect(dayX + (i * adW) + 0.4, bodyTop + 1.5, Math.max(1.5, adW - 0.4), 6, 0.8, 0.8, 'F');
         doc.setTextColor(...getContrastColor(rgb));
-        doc.setFontSize(Math.min(5, adW * 1.5));
-        doc.text(`#${e._displayId}`, dayX + (i * adW) + (adW / 2), gridTop + 6, { align: 'center' });
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(Math.min(5.5, Math.max(3.5, adW * 1.3)));
+        doc.text(`#${e._displayId}`, dayX + (i * adW) + (adW / 2), bodyTop + 5.5, { align: 'center' });
       });
     }
   }
 
-  return gridTop + timelineHeight + allDayHeight;
+  return gridTop + totalCardH;
 };
 
 /**
@@ -545,9 +599,16 @@ export const exportToPDF = async (events, selectedClubs, dateRange, viewType, th
       : '-'
   ]);
 
-  if (viewType !== 'year' || tableRows.length > 0) {
+  if (tableRows.length > 0) {
+    if (viewType !== 'year') {
+      doc.setFontSize(12);
+      doc.setFont('helvetica', 'bold');
+      doc.setTextColor(...themeColors.textPrimary);
+      doc.text('Event Schedule', pageWidth / 2, lastY + 10, { align: 'center' });
+    }
+
     doc.autoTable({
-      startY: lastY + 15,
+      startY: viewType === 'year' ? lastY + 15 : lastY + 14,
       head: [['ID', 'Event Title', 'Start', 'End', 'Main Club', 'Sub Club', 'Collaborating Clubs']],
       body: tableRows,
       theme: 'grid',
@@ -592,12 +653,9 @@ export const exportToPDF = async (events, selectedClubs, dateRange, viewType, th
     const endStr = formatFileNameDate(new Date(dateRange.end).getTime() - 86400000); // Subtract 1 day because FC end is exclusive
     fileName = `CEAL_Calendar_${startStr}_to_${endStr}.pdf`;
   } else if (viewType === 'dayGridMonth') {
-    const d = new Date(dateRange.start);
-    // Month views usually start at the beginning of the actual month, 
-    // but sometimes include trailing days of prev month. 
-    // We'll use the month name/year for the filename.
-    const monthName = d.toLocaleDateString(undefined, { month: '2-digit' });
-    const year = d.getFullYear();
+    const midDate = new Date((new Date(dateRange.start).getTime() + new Date(dateRange.end).getTime()) / 2);
+    const monthName = midDate.toLocaleDateString(undefined, { month: '2-digit' });
+    const year = midDate.getFullYear();
     fileName = `CEAL_Calendar_${monthName}_${year}.pdf`;
   } else {
     fileName = `CEAL_Calendar_${new Date().toISOString().split('T')[0]}.pdf`;
