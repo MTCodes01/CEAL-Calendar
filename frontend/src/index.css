@@ -98,6 +98,20 @@
   cursor: pointer;
 }
 
+/* Clean month-view event pills without outer padding or outer border box */
+.fc-daygrid-event {
+  padding: 0 !important;
+  border: none !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+
+.dark .fc-daygrid-event {
+  border: none !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+
 /* Event Gaps */
 .fc-timegrid-event {
   border: 2px solid transparent !important;
