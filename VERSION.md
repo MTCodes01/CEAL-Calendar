@@ -2,8 +2,8 @@
 
 ## Current Versions
 
-- **Frontend (`FE`)**: `1.6.3` — defined in [`frontend/src/components/Footer.jsx`](frontend/src/components/Footer.jsx) (`FRONTEND_VERSION`)
-- **Backend (`BE`)**: `1.3.0` — defined in [`backend/ceal_calendar/settings.py`](backend/ceal_calendar/settings.py) (`APP_VERSION`)
+- **Frontend (`FE`)**: `1.6.4` — defined in [`frontend/src/components/Footer.jsx`](frontend/src/components/Footer.jsx) (`FRONTEND_VERSION`)
+- **Backend (`BE`)**: `1.3.1` — defined in [`backend/ceal_calendar/settings.py`](backend/ceal_calendar/settings.py) (`APP_VERSION`)
 
 ---
 
@@ -31,6 +31,7 @@ Frontend and Backend are versioned independently and committed separately so eac
 
 | Version | Commit | Summary |
 | --- | --- | --- |
+| `v1.6.4` | `a192a3c` | Added optional Website Link and Registration Link inputs to EventModal and Register Now / Visit Website buttons in read-only and public event views |
 | `v1.6.3` | `1aba504` | Redesigned Home, Events, 404, Navbar, and Footer in Calendar UI pill-capsule style for desktop and mobile |
 | `v1.6.2` | `7628c81` | Added `/llms.txt`, `/.well-known/ard.json` ARD manifest, HTML discovery links, and explicit Nginx `Content-Type` routing |
 | `v1.6.1` | `ac96c4a` | Updated the pagination dropdown options to include `96` |
@@ -64,6 +65,7 @@ Frontend and Backend are versioned independently and committed separately so eac
 
 | Version | Commit | Summary |
 | --- | --- | --- |
+| `v1.3.1` | `8a65556` | Added optional `website_url` and `registration_url` fields and migration to `Event` model and serializers |
 | `v1.3.0` | `86d22a3` | Added public event APIs (`/api/events/public/`, `/api/events/public/<slug>/`) with pagination, dynamic XML sitemap (`/sitemap.xml`), `m2m_changed` cache invalidation, and Redis-backed public rate limiting |
 | `v1.2.0` | `8e182e8` | Implemented bitfield club filter decoding (`?filters=<int>`) with Redis-cached club ID ordering and event list cache keys |
 | `v1.1.2` | `9d6a9ba` | Updated `requirements.txt` to include `kombu` for Celery |
