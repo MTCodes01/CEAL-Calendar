@@ -3,7 +3,7 @@
 ## Current Versions
 
 - **Frontend (`FE`)**: `1.6.4` — defined in [`frontend/src/components/Footer.jsx`](frontend/src/components/Footer.jsx) (`FRONTEND_VERSION`)
-- **Backend (`BE`)**: `1.3.1` — defined in [`backend/ceal_calendar/settings.py`](backend/ceal_calendar/settings.py) (`APP_VERSION`)
+- **Backend (`BE`)**: `1.3.2` — defined in [`backend/ceal_calendar/settings.py`](backend/ceal_calendar/settings.py) (`APP_VERSION`)
 
 ---
 
@@ -65,6 +65,7 @@ Frontend and Backend are versioned independently and committed separately so eac
 
 | Version | Commit | Summary |
 | --- | --- | --- |
+| `v1.3.2` | `dcc4440` | Prevented email digest notifications when updating only `website_url`, `registration_url`, or `collaborating_clubs` |
 | `v1.3.1` | `8a65556` | Added optional `website_url` and `registration_url` fields and migration to `Event` model and serializers |
 | `v1.3.0` | `86d22a3` | Added public event APIs (`/api/events/public/`, `/api/events/public/<slug>/`) with pagination, dynamic XML sitemap (`/sitemap.xml`), `m2m_changed` cache invalidation, and Redis-backed public rate limiting |
 | `v1.2.0` | `8e182e8` | Implemented bitfield club filter decoding (`?filters=<int>`) with Redis-cached club ID ordering and event list cache keys |
