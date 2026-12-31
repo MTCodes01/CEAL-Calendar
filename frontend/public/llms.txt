@@ -1,0 +1,23 @@
+# CEAL Calendar
+
+> CEAL Calendar is the centralized event and schedule management platform for College of Engineering Attingal (CEAL), Kerala, India. It provides public access to college events, club activities, workshops, technical programs, and academic schedules.
+
+Public event listings, club directories, and individual event pages are accessible without authentication. Coordinator login is only required for creating or managing club events and administrative settings.
+
+## Public Pages
+
+- [Homepage](https://calendar.sreedevss.in/): Overview of CEAL Calendar, upcoming campus events, interactive schedule preview, and platform capabilities.
+- [CEAL Events Directory](https://calendar.sreedevss.in/events): Searchable and paginated directory of upcoming and past workshops, technical events, and club activities at CEAL.
+- [Interactive Calendar](https://calendar.sreedevss.in/calendar): Full month, week, day, and year calendar views with club filtering (supports guest viewing via shareable calendar links).
+
+## Public APIs & Discovery
+
+- [Public Events API](https://calendar.sreedevss.in/api/events/public/): Read-only JSON API returning paginated public CEAL events with optional `upcoming`, `club`, `q`, `page`, and `page_size` filters.
+- [Public Clubs API](https://calendar.sreedevss.in/api/clubs/): Read-only JSON API listing CEAL student clubs and sub-clubs.
+- [XML Sitemap](https://calendar.sreedevss.in/sitemap.xml): Dynamic sitemap indexing the homepage, events directory, and individual public event pages (`/events/:slug`).
+- [ARD Manifest](https://calendar.sreedevss.in/.well-known/ard.json): Agentic Resource Discovery (ARD) JSON manifest describing publicly accessible CEAL Calendar resources.
+
+## Optional
+
+- [College of Engineering Attingal](https://www.ceal.in): Official institutional website for College of Engineering Attingal, Kerala, India.
+- [FOSS CEAL](https://foss.ceal.in): Free and Open Source Software Cell at CEAL.

@@ -1,0 +1,120 @@
+{
+  "$schema": "https://raw.githubusercontent.com/ards-project/ard-spec/main/spec/schemas/ard-entry.schema.json",
+  "specVersion": "1.0",
+  "host": {
+    "displayName": "CEAL Calendar",
+    "identifier": "calendar.sreedevss.in",
+    "documentationUrl": "https://calendar.sreedevss.in/llms.txt",
+    "logoUrl": "https://calendar.sreedevss.in/CEAL%20Calendar%20-%20Main.png"
+  },
+  "entries": [
+    {
+      "identifier": "urn:air:calendar.sreedevss.in:public-events:api",
+      "displayName": "CEAL Public Events API",
+      "type": "application/json",
+      "url": "https://calendar.sreedevss.in/api/events/public/",
+      "description": "Read-only JSON endpoint returning paginated public college events, workshops, technical programs, and club activities at College of Engineering Attingal (CEAL).",
+      "representativeQueries": [
+        "What upcoming events are happening at CEAL?",
+        "List technical workshops and club activities at College of Engineering Attingal",
+        "Find past and upcoming events organized by FOSS Cell CEAL"
+      ],
+      "tags": [
+        "ceal",
+        "college-events",
+        "academic-calendar",
+        "workshops",
+        "kerala"
+      ],
+      "publisher": {
+        "identifier": "calendar.sreedevss.in",
+        "displayName": "College of Engineering Attingal (CEAL)",
+        "identityType": "domain"
+      }
+    },
+    {
+      "identifier": "urn:air:calendar.sreedevss.in:public-clubs:api",
+      "displayName": "CEAL Clubs Directory API",
+      "type": "application/json",
+      "url": "https://calendar.sreedevss.in/api/clubs/",
+      "description": "Read-only JSON endpoint listing student clubs, technical societies, and sub-clubs at College of Engineering Attingal.",
+      "representativeQueries": [
+        "Which student clubs and chapters are active at CEAL?",
+        "List sub-clubs under main clubs at College of Engineering Attingal"
+      ],
+      "tags": [
+        "ceal",
+        "clubs",
+        "student-chapters"
+      ],
+      "publisher": {
+        "identifier": "calendar.sreedevss.in",
+        "displayName": "College of Engineering Attingal (CEAL)",
+        "identityType": "domain"
+      }
+    },
+    {
+      "identifier": "urn:air:calendar.sreedevss.in:events-directory:web",
+      "displayName": "CEAL Campus Events Directory",
+      "type": "text/html",
+      "url": "https://calendar.sreedevss.in/events",
+      "description": "Publicly accessible, searchable, and paginated web directory of upcoming and historical events at College of Engineering Attingal.",
+      "representativeQueries": [
+        "Browse CEAL campus events and workshops",
+        "Search upcoming college events in Attingal"
+      ],
+      "tags": [
+        "ceal",
+        "events-directory",
+        "campus-schedule"
+      ],
+      "publisher": {
+        "identifier": "calendar.sreedevss.in",
+        "displayName": "College of Engineering Attingal (CEAL)",
+        "identityType": "domain"
+      }
+    },
+    {
+      "identifier": "urn:air:calendar.sreedevss.in:llms-txt:doc",
+      "displayName": "CEAL Calendar LLMs.txt",
+      "type": "text/markdown",
+      "url": "https://calendar.sreedevss.in/llms.txt",
+      "description": "Structured Markdown overview of CEAL Calendar public pages, APIs, and College of Engineering Attingal resources for LLM and agentic consumers.",
+      "representativeQueries": [
+        "Summarize CEAL Calendar public pages and endpoints",
+        "Where can agents find public event data for College of Engineering Attingal?"
+      ],
+      "tags": [
+        "llms-txt",
+        "documentation",
+        "ceal"
+      ],
+      "publisher": {
+        "identifier": "calendar.sreedevss.in",
+        "displayName": "College of Engineering Attingal (CEAL)",
+        "identityType": "domain"
+      }
+    },
+    {
+      "identifier": "urn:air:calendar.sreedevss.in:sitemap:xml",
+      "displayName": "CEAL Calendar XML Sitemap",
+      "type": "application/xml",
+      "url": "https://calendar.sreedevss.in/sitemap.xml",
+      "description": "Dynamic XML sitemap listing the CEAL Calendar homepage, events directory, and all individual public event URLs.",
+      "representativeQueries": [
+        "List all indexable public event URLs on CEAL Calendar",
+        "Find canonical URLs for CEAL events"
+      ],
+      "tags": [
+        "sitemap",
+        "seo",
+        "ceal"
+      ],
+      "publisher": {
+        "identifier": "calendar.sreedevss.in",
+        "displayName": "College of Engineering Attingal (CEAL)",
+        "identityType": "domain"
+      }
+    }
+  ]
+}
