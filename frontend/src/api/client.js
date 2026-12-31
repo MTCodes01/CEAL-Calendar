@@ -31,11 +31,12 @@ api.interceptors.response.use(
     if (error.response?.status === 401 && originalRequest.url === refreshUrl) {
       // Refresh failed, meaning refresh token is expired or invalid
       const isGuest = sessionStorage.getItem('guestMode') === 'true';
-      const publicPaths = ['/login', '/signup', '/forgot-password'];
-      const isPublicPath = publicPaths.includes(window.location.pathname) || 
-                          window.location.pathname.startsWith('/reset-password/');
-      
-      if (!isPublicPath && !isGuest && !isShareableCalendarUrl()) {
+      const protectedPaths = ['/calendar', '/profile', '/settings', '/admin'];
+      const isProtectedPath = protectedPaths.some((p) =>
+        window.location.pathname === p || window.location.pathname.startsWith(`${p}/`)
+      );
+
+      if (isProtectedPath && !isGuest && !isShareableCalendarUrl()) {
         window.location.href = '/login';
       }
       return Promise.reject(error);
@@ -62,11 +63,12 @@ api.interceptors.response.use(
         // Refresh failed — clear local state and redirect to login
         // EXCLUSION: Don't redirect if we are on login, signup, password reset, or in guest mode
         const isGuest = sessionStorage.getItem('guestMode') === 'true';
-        const publicPaths = ['/login', '/signup', '/forgot-password'];
-        const isPublicPath = publicPaths.includes(window.location.pathname) || 
-                            window.location.pathname.startsWith('/reset-password/');
-        
-        if (!isPublicPath && !isGuest && !isShareableCalendarUrl()) {
+        const protectedPaths = ['/calendar', '/profile', '/settings', '/admin'];
+        const isProtectedPath = protectedPaths.some((p) =>
+          window.location.pathname === p || window.location.pathname.startsWith(`${p}/`)
+        );
+
+        if (isProtectedPath && !isGuest && !isShareableCalendarUrl()) {
           window.location.href = '/login';
         }
         return Promise.reject(refreshError);

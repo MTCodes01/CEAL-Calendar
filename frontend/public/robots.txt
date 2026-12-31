@@ -1,0 +1,17 @@
+User-agent: *
+Allow: /
+Allow: /events
+Allow: /events/
+
+Disallow: /admin/
+Disallow: /hq-admin/
+Disallow: /dashboard/
+Disallow: /profile
+Disallow: /settings
+Disallow: /api/
+Disallow: /login
+Disallow: /signup
+Disallow: /forgot-password
+Disallow: /reset-password/
+
+Sitemap: https://calendar.sreedevss.in/sitemap.xml
