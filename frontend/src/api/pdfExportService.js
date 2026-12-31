@@ -2,6 +2,81 @@ import { jsPDF } from 'jspdf';
 import 'jspdf-autotable';
 
 /**
+ * Returns true if text contains characters outside Latin-1 (e.g. Malayalam, Hindi, Tamil, CJK)
+ * that jsPDF's built-in WinAnsi fonts cannot encode.
+ */
+const hasNonLatin1 = (text) => typeof text === 'string' && /[^\x00-\xFF]/.test(text);
+
+/**
+ * Wraps text on a 2D canvas context to fit within maxWidthPx.
+ */
+const wrapCanvasText = (ctx, text, maxWidthPx) => {
+  const words = text.split(/\s+/);
+  const lines = [];
+  let current = '';
+
+  for (const word of words) {
+    const candidate = current ? `${current} ${word}` : word;
+    if (ctx.measureText(candidate).width <= maxWidthPx) {
+      current = candidate;
+    } else {
+      if (current) lines.push(current);
+      if (ctx.measureText(word).width <= maxWidthPx) {
+        current = word;
+      } else {
+        // Hard-break a single long word that exceeds the cell width
+        let chunk = '';
+        for (const ch of word) {
+          if (ctx.measureText(chunk + ch).width <= maxWidthPx) {
+            chunk += ch;
+          } else {
+            if (chunk) lines.push(chunk);
+            chunk = ch;
+          }
+        }
+        current = chunk;
+      }
+    }
+  }
+  if (current) lines.push(current);
+  return lines.length ? lines : [''];
+};
+
+/**
+ * Renders Unicode text onto a high-DPI transparent canvas and returns a PNG data URL.
+ */
+const renderUnicodeCellToPng = (text, widthMm, heightMm, textColorRgb, fontSizePt = 7) => {
+  if (typeof document === 'undefined') return null;
+
+  const scale = 4;
+  const pxPerMm = (96 / 25.4) * scale;
+  const canvasW = Math.max(1, Math.round(widthMm * pxPerMm));
+  const canvasH = Math.max(1, Math.round(heightMm * pxPerMm));
+
+  const canvas = document.createElement('canvas');
+  canvas.width = canvasW;
+  canvas.height = canvasH;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+
+  const fontPx = fontSizePt * (96 / 72) * scale;
+  const lineHeightPx = fontPx * 1.3;
+  ctx.font = `${fontPx}px system-ui, -apple-system, "Segoe UI", "Noto Sans Malayalam", "Noto Sans", sans-serif`;
+  ctx.fillStyle = `rgb(${textColorRgb[0]}, ${textColorRgb[1]}, ${textColorRgb[2]})`;
+  ctx.textBaseline = 'middle';
+
+  const lines = wrapCanvasText(ctx, text, canvasW - 2 * scale);
+  const totalTextH = lines.length * lineHeightPx;
+  const startY = Math.max(lineHeightPx / 2, (canvasH - totalTextH) / 2 + lineHeightPx / 2);
+
+  lines.forEach((line, idx) => {
+    ctx.fillText(line, 0, startY + idx * lineHeightPx);
+  });
+
+  return { dataUrl: canvas.toDataURL('image/png'), lineCount: lines.length };
+};
+
+/**
  * Helper to convert color hex to RGB array
  */
 const hexToRgb = (hex) => {
@@ -628,7 +703,40 @@ export const exportToPDF = async (events, selectedClubs, dateRange, viewType, th
         lineColor: themeColors.border 
       },
       columnStyles: { 6: { cellWidth: 40 } },
-      margin: { left: 12, right: 12 }
+      margin: { left: 12, right: 12 },
+      didParseCell: (data) => {
+        if (data.section === 'body' && hasNonLatin1(data.cell.raw)) {
+          data.cell._unicodeText = String(data.cell.raw);
+          data.cell.text = [''];
+        }
+      },
+      didDrawCell: (data) => {
+        if (data.section === 'body' && data.cell._unicodeText) {
+          const padLeft = data.cell.padding('left');
+          const padRight = data.cell.padding('right');
+          const padTop = data.cell.padding('top');
+          const padBottom = data.cell.padding('bottom');
+          const innerW = Math.max(4, data.cell.width - padLeft - padRight);
+          const innerH = Math.max(3, data.cell.height - padTop - padBottom);
+          const rendered = renderUnicodeCellToPng(
+            data.cell._unicodeText,
+            innerW,
+            innerH,
+            themeColors.tableText,
+            data.cell.styles.fontSize || 7
+          );
+          if (rendered?.dataUrl) {
+            doc.addImage(
+              rendered.dataUrl,
+              'PNG',
+              data.cell.x + padLeft,
+              data.cell.y + padTop,
+              innerW,
+              innerH
+            );
+          }
+        }
+      }
     });
   }
 
