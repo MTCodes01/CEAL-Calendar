@@ -458,5 +458,21 @@ class PublicEventAndSitemapTests(TestCase):
         self.assertEqual(response.data['total_pages'], 2)
         self.assertEqual(len(response.data['results']), 1)
 
+    def test_create_event_with_optional_website_and_registration_links(self):
+        self.client.force_authenticate(user=self.user)
+        response = self.client.post(reverse('event-list'), {
+            'title': 'Workshop with Links',
+            'description': 'Hands-on session',
+            'start': (self.now + timedelta(days=3)).isoformat(),
+            'end': (self.now + timedelta(days=3, hours=2)).isoformat(),
+            'location': 'CS Lab 2',
+            'website_url': 'https://foss.ceal.in/',
+            'registration_url': 'https://foss.ceal.in/register',
+        }, format='json')
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(response.data['website_url'], 'https://foss.ceal.in/')
+        self.assertEqual(response.data['registration_url'], 'https://foss.ceal.in/register')
+
+
 
 

@@ -35,6 +35,7 @@ class PublicEventSerializer(serializers.ModelSerializer):
         model = Event
         fields = [
             'id', 'slug', 'title', 'description', 'start', 'end', 'location',
+            'website_url', 'registration_url',
             'club', 'organizer', 'collaborating_clubs', 'created_at', 'updated_at'
         ]
 
@@ -63,6 +64,7 @@ class EventSerializer(serializers.ModelSerializer):
         model = Event
         fields = [
             'id', 'title', 'description', 'start', 'end', 'location',
+            'website_url', 'registration_url',
             'club', 'collaborating_clubs', 'collaborating_club_ids',
             'created_by', 'created_by_email', 'created_by_name',
             'created_at', 'updated_at'
@@ -120,7 +122,7 @@ class EventCreateSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Event
-        fields = ['title', 'description', 'start', 'end', 'location', 'club_id', 'collaborating_club_ids']
+        fields = ['title', 'description', 'start', 'end', 'location', 'website_url', 'registration_url', 'club_id', 'collaborating_club_ids']
     
     def validate(self, data):
         """

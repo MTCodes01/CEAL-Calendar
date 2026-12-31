@@ -20,6 +20,10 @@ class Event(models.Model):
     
     # Location support for overlapping events
     location = models.CharField(max_length=255, help_text="Event location (e.g., 'CS Lab 2', 'Main Auditorium')")
+
+    # Optional external links
+    website_url = models.URLField(max_length=500, blank=True, default='')
+    registration_url = models.URLField(max_length=500, blank=True, default='')
     
     # Relations
     club = models.ForeignKey(Club, on_delete=models.CASCADE, related_name='events')
