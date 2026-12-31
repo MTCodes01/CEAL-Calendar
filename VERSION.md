@@ -2,8 +2,8 @@
 
 ## Current Versions
 
-- **Frontend (`FE`)**: `1.5.5` — defined in [`frontend/src/components/Footer.jsx`](frontend/src/components/Footer.jsx) (`FRONTEND_VERSION`)
-- **Backend (`BE`)**: `1.2.0` — defined in [`backend/ceal_calendar/settings.py`](backend/ceal_calendar/settings.py) (`APP_VERSION`)
+- **Frontend (`FE`)**: `1.6.0` — defined in [`frontend/src/components/Footer.jsx`](frontend/src/components/Footer.jsx) (`FRONTEND_VERSION`)
+- **Backend (`BE`)**: `1.3.0` — defined in [`backend/ceal_calendar/settings.py`](backend/ceal_calendar/settings.py) (`APP_VERSION`)
 
 ---
 
@@ -31,6 +31,7 @@ Frontend and Backend are versioned independently and committed separately so eac
 
 | Version | Commit | Summary |
 | --- | --- | --- |
+| `v1.6.0` | `2ed82f0` | Added public homepage (`/`), events directory (`/events`) with pagination, event detail pages (`/events/:slug`), 404 page, and full technical SEO (`robots.txt`, OG image, JSON-LD, route code splitting) |
 | `v1.5.1` | `3c5961c` | Updated mobile/landscape responsiveness, pill-capsule calendar toolbar, compact copy Share icon, and mobile toast margins |
 | `v1.5.0` | `c98a9cf` | Implemented shareable `year`/`month`/`week`/`day` links, optimized 12-month `YearView`, guest fallback, URL reset to `/calendar`, and bitfield club filter encoding (`?filters=`) |
 | `v1.4.1` | `3578829` | Updated logos in login, sign up, forgot password, and reset password pages |
@@ -60,6 +61,7 @@ Frontend and Backend are versioned independently and committed separately so eac
 
 | Version | Commit | Summary |
 | --- | --- | --- |
+| `v1.3.0` | `86d22a3` | Added public event APIs (`/api/events/public/`, `/api/events/public/<slug>/`) with pagination, dynamic XML sitemap (`/sitemap.xml`), `m2m_changed` cache invalidation, and Redis-backed public rate limiting |
 | `v1.2.0` | `8e182e8` | Implemented bitfield club filter decoding (`?filters=<int>`) with Redis-cached club ID ordering and event list cache keys |
 | `v1.1.2` | `9d6a9ba` | Updated `requirements.txt` to include `kombu` for Celery |
 | `v1.1.1` | `54a834a` | Implemented Redis caching for event management |
