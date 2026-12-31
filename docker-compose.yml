@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   # PostgreSQL Database
   postgres:
@@ -33,6 +31,7 @@ services:
 
   # Django Backend
   backend:
+    image: ceal-calendar-backend:latest
     build:
       context: ./backend
       dockerfile: Dockerfile
@@ -64,9 +63,7 @@ services:
 
   # Celery Worker
   celery:
-    build:
-      context: ./backend
-      dockerfile: Dockerfile
+    image: ceal-calendar-backend:latest
     command: celery -A ceal_calendar worker --loglevel=info --concurrency=2
     volumes:
       - ./backend:/app
@@ -90,9 +87,7 @@ services:
 
   # Celery Beat (Scheduler)
   celery-beat:
-    build:
-      context: ./backend
-      dockerfile: Dockerfile
+    image: ceal-calendar-backend:latest
     command: celery -A ceal_calendar beat --loglevel=info
     volumes:
       - ./backend:/app
