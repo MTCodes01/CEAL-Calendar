@@ -11,31 +11,34 @@ services:
     ports:
       - "5433:5432"
     restart: unless-stopped
+    mem_limit: 256m
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres"]
-      interval: 10s
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-postgres}"]
+      interval: 15s
       timeout: 5s
       retries: 5
 
-  # Redis (for Celery broker)
+  # Redis (Celery broker + Django cache; volatile-lru protects Celery keys without TTL)
   redis:
     image: redis:7-alpine
+    command: redis-server --maxmemory 64mb --maxmemory-policy volatile-lru --save 300 1 --loglevel warning
     ports:
       - "6380:6379"
     restart: unless-stopped
+    mem_limit: 80m
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
-      interval: 10s
+      interval: 15s
       timeout: 5s
       retries: 5
 
-  # Django Backend
+  # Django Backend (2 gthread workers x 4 threads = 8 concurrent handlers, ~30% less RAM than 3 sync workers)
   backend:
     image: ceal-calendar-backend:latest
     build:
       context: ./backend
       dockerfile: Dockerfile
-    command: gunicorn ceal_calendar.wsgi:application --bind 0.0.0.0:8000 --workers 3 --timeout 120
+    command: gunicorn ceal_calendar.wsgi:application --bind 0.0.0.0:8000 --workers 2 --threads 4 --worker-class gthread --max-requests 1000 --max-requests-jitter 100 --timeout 120
     volumes:
       - ./backend:/app
       - static_volume:/app/staticfiles
@@ -43,6 +46,7 @@ services:
     ports:
       - "8100:8000"
     restart: unless-stopped
+    mem_limit: 256m
     env_file:
       - ./backend/.env
     environment:
@@ -55,20 +59,21 @@ services:
       redis:
         condition: service_healthy
     healthcheck:
-      test: ["CMD-SHELL", "python -c 'import urllib.request; urllib.request.urlopen(\"http://localhost:8000/hq-admin/\")' || exit 1"]
+      test: ["CMD-SHELL", "python -c 'import urllib.request; urllib.request.urlopen(\"http://localhost:8000/api/auth/version/\")' || exit 1"]
       interval: 30s
       timeout: 10s
       retries: 3
       start_period: 30s
 
-  # Celery Worker
+  # Celery Worker (1 prefork worker with task recycling cuts idle RAM roughly in half)
   celery:
     image: ceal-calendar-backend:latest
-    command: celery -A ceal_calendar worker --loglevel=info --concurrency=2
+    command: celery -A ceal_calendar worker --loglevel=warning --concurrency=1 --max-tasks-per-child=200
     volumes:
       - ./backend:/app
       - backend_logs:/app/logs
     restart: unless-stopped
+    mem_limit: 160m
     env_file:
       - ./backend/.env
     environment:
@@ -80,7 +85,7 @@ services:
       - redis
     healthcheck:
       test: ["CMD-SHELL", "celery -A ceal_calendar inspect ping --timeout 10 || exit 1"]
-      interval: 30s
+      interval: 45s
       timeout: 15s
       retries: 3
       start_period: 30s
@@ -88,11 +93,12 @@ services:
   # Celery Beat (Scheduler)
   celery-beat:
     image: ceal-calendar-backend:latest
-    command: celery -A ceal_calendar beat --loglevel=info
+    command: celery -A ceal_calendar beat --loglevel=warning
     volumes:
       - ./backend:/app
       - backend_logs:/app/logs
     restart: unless-stopped
+    mem_limit: 128m
     env_file:
       - ./backend/.env
     environment:
@@ -110,9 +116,10 @@ services:
       - "1026:1025"  # SMTP
       - "8026:8025"  # Web UI
     restart: unless-stopped
+    mem_limit: 64m
     healthcheck:
       test: ["CMD", "nc", "-z", "localhost", "1025"]
-      interval: 10s
+      interval: 30s
       timeout: 5s
       retries: 5
 
@@ -124,6 +131,7 @@ services:
     ports:
       - "3100:3100"
     restart: unless-stopped
+    mem_limit: 64m
     environment:
       - VITE_API_URL=${VITE_API_URL:-http://localhost:8100}
 
