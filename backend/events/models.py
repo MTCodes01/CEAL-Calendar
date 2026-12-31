@@ -1,7 +1,7 @@
 import uuid
 from django.db import models
 from django.conf import settings
-from django.db.models.signals import post_save, post_delete
+from django.db.models.signals import post_save, post_delete, m2m_changed
 from django.dispatch import receiver
 from django.core.cache import cache
 from clubs.models import Club
@@ -73,3 +73,9 @@ def invalidate_event_cache(sender, instance, **kwargs):
 @receiver([post_save, post_delete], sender=DeletedEventLog)
 def invalidate_deleted_event_cache(sender, instance, **kwargs):
     cache.set('events_cache_version', str(uuid.uuid4()), timeout=None)
+
+
+@receiver(m2m_changed, sender=Event.collaborating_clubs.through)
+def invalidate_event_collab_cache(sender, instance, action, **kwargs):
+    if action in ('post_add', 'post_remove', 'post_clear'):
+        cache.set('events_cache_version', str(uuid.uuid4()), timeout=None)

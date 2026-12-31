@@ -1,6 +1,45 @@
+from django.utils.text import slugify
 from rest_framework import serializers
 from .models import Event
+from clubs.models import Club
 from clubs.serializers import ClubSerializer
+
+
+def build_event_slug(event):
+    """Build a deterministic, SEO-friendly URL slug without modifying DB schema."""
+    base = slugify(event.title)[:60].strip('-') or 'event'
+    short_id = str(event.id).split('-')[0]
+    return f"{base}-{short_id}"
+
+
+class PublicClubSerializer(serializers.ModelSerializer):
+    """Public-safe club representation (excludes sender_email and credentials)."""
+    parent_name = serializers.ReadOnlyField(source='parent.name')
+
+    class Meta:
+        model = Club
+        fields = ['id', 'slug', 'name', 'color', 'parent', 'parent_name']
+
+
+class PublicEventSerializer(serializers.ModelSerializer):
+    """
+    Public-safe Event serializer for unauthenticated landing/event pages.
+    Excludes personal user identifiers (created_by, created_by_email) and private club fields.
+    """
+    slug = serializers.SerializerMethodField()
+    club = PublicClubSerializer(read_only=True)
+    collaborating_clubs = PublicClubSerializer(many=True, read_only=True)
+    organizer = serializers.CharField(source='club.name', read_only=True)
+
+    class Meta:
+        model = Event
+        fields = [
+            'id', 'slug', 'title', 'description', 'start', 'end', 'location',
+            'club', 'organizer', 'collaborating_clubs', 'created_at', 'updated_at'
+        ]
+
+    def get_slug(self, obj):
+        return build_event_slug(obj)
 
 
 class EventSerializer(serializers.ModelSerializer):

@@ -128,7 +128,7 @@ AUTH_PASSWORD_VALIDATORS = [
 PASSWORD_RESET_TIMEOUT = 900  # 15 minutes
 
 # Application Version
-APP_VERSION = "1.2.0"
+APP_VERSION = "1.3.0"
 
 # Internationalization
 LANGUAGE_CODE = 'en-us'
@@ -162,6 +162,7 @@ REST_FRAMEWORK = {
         'anon': '30/minute',
         'user': '100/minute',
         'auth': '30/minute',  # Relaxed for dev/fix
+        'public': '120/minute',  # Redis-backed rate limit for public event/homepage reads
     },
     'EXCEPTION_HANDLER': 'ceal_calendar.exceptions.custom_exception_handler',
 }

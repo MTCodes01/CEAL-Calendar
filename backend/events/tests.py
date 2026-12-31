@@ -381,3 +381,82 @@ class MainClubRoleTests(TestCase):
         )
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
+
+class PublicEventAndSitemapTests(TestCase):
+    """Test public event endpoints, privacy guarantees, and XML sitemap."""
+
+    def setUp(self):
+        self.client = APIClient()
+        self.club = Club.objects.create(
+            slug='foss',
+            name='FOSS CEAL',
+            color='#2563EB',
+            sender_email='private-club@ceal.in',
+        )
+        self.user = User.objects.create_user(
+            email='private-user@ceal.in',
+            username='privateuser',
+            password='Pass123!',
+            club=self.club,
+        )
+        self.now = timezone.now()
+        self.upcoming_event = Event.objects.create(
+            title='FOSS Hackathon',
+            description='Annual open source hackathon at CEAL',
+            start=self.now + timedelta(days=2),
+            end=self.now + timedelta(days=2, hours=5),
+            location='Main Auditorium',
+            club=self.club,
+            created_by=self.user,
+        )
+        self.past_event = Event.objects.create(
+            title='Linux Install Fest',
+            description='Past workshop',
+            start=self.now - timedelta(days=10),
+            end=self.now - timedelta(days=10, hours=-3),
+            location='CS Lab 1',
+            club=self.club,
+            created_by=self.user,
+        )
+
+    def test_public_upcoming_events_excludes_private_fields(self):
+        response = self.client.get(reverse('public-event-list'), {'upcoming': 'true'})
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        results = response.data['results']
+        self.assertEqual(len(results), 1)
+        item = results[0]
+        self.assertEqual(item['title'], 'FOSS Hackathon')
+        self.assertNotIn('created_by', item)
+        self.assertNotIn('created_by_email', item)
+        self.assertNotIn('sender_email', item['club'])
+
+    def test_public_event_detail_by_slug(self):
+        from events.serializers import build_event_slug
+        slug = build_event_slug(self.upcoming_event)
+        response = self.client.get(reverse('public-event-detail', args=[slug]))
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data['event']['title'], 'FOSS Hackathon')
+        self.assertEqual(len(response.data['related_events']), 1)
+        self.assertEqual(response.data['related_events'][0]['title'], 'Linux Install Fest')
+
+    def test_sitemap_xml_contains_public_pages_and_excludes_login(self):
+        response = self.client.get(reverse('sitemap'))
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertIn('application/xml', response['Content-Type'])
+        content = response.content.decode('utf-8')
+        self.assertIn('<urlset', content)
+        self.assertIn('/events/', content)
+        self.assertNotIn('/login', content)
+        self.assertNotIn('/hq-admin', content)
+
+    def test_public_events_pagination_metadata(self):
+        response = self.client.get(reverse('public-event-list'), {'page': '1', 'page_size': '1'})
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data['count'], 2)
+        self.assertEqual(response.data['page'], 1)
+        self.assertEqual(response.data['limit'], 1)
+        self.assertEqual(response.data['total_pages'], 2)
+        self.assertEqual(len(response.data['results']), 1)
+
+
+
