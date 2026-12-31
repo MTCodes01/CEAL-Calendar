@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import api from '../api/client';
 import { useTheme } from '../context/ThemeContext';
 
-const FRONTEND_VERSION = '1.6.0';
+const FRONTEND_VERSION = '1.6.1';
 
 export default function Footer() {
   const [backendVersion, setBackendVersion] = useState('...');

@@ -9,7 +9,7 @@ export default function Pagination({
   totalCount,
   onPageChange,
   onLimitChange,
-  pageSizeOptions = [10, 25, 50, 100],
+  pageSizeOptions = [12, 24, 48, 96],
 }) {
   if (!totalCount || totalCount <= 0) return null;
 

@@ -2,7 +2,7 @@
 
 ## Current Versions
 
-- **Frontend (`FE`)**: `1.6.0` — defined in [`frontend/src/components/Footer.jsx`](frontend/src/components/Footer.jsx) (`FRONTEND_VERSION`)
+- **Frontend (`FE`)**: `1.6.1` — defined in [`frontend/src/components/Footer.jsx`](frontend/src/components/Footer.jsx) (`FRONTEND_VERSION`)
 - **Backend (`BE`)**: `1.3.0` — defined in [`backend/ceal_calendar/settings.py`](backend/ceal_calendar/settings.py) (`APP_VERSION`)
 
 ---
