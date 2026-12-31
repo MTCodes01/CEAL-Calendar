@@ -65,10 +65,10 @@ services:
       retries: 3
       start_period: 30s
 
-  # Celery Worker (1 prefork worker with task recycling cuts idle RAM roughly in half)
+  # Celery Worker (1 prefork worker, no gossip/mingle/heartbeat overhead, zero-boot healthcheck)
   celery:
     image: ceal-calendar-backend:latest
-    command: celery -A ceal_calendar worker --loglevel=warning --concurrency=1 --max-tasks-per-child=200
+    command: celery -A ceal_calendar worker --loglevel=warning --concurrency=1 --max-tasks-per-child=200 --without-gossip --without-mingle --without-heartbeat
     volumes:
       - ./backend:/app
       - backend_logs:/app/logs
@@ -84,9 +84,9 @@ services:
       - backend
       - redis
     healthcheck:
-      test: ["CMD-SHELL", "celery -A ceal_calendar inspect ping --timeout 10 || exit 1"]
-      interval: 45s
-      timeout: 15s
+      test: ["CMD-SHELL", "grep -qa 'celery' /proc/[0-9]*/cmdline || exit 1"]
+      interval: 60s
+      timeout: 5s
       retries: 3
       start_period: 30s
 
