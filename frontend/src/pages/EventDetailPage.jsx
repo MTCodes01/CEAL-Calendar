@@ -55,7 +55,7 @@ export default function EventDetailPage() {
     const eventUrl = `${SITE_URL}/events/${event.slug}`;
     const desc =
       event.description?.trim() ||
-      `${event.title} organized by ${event.organizer || event.club?.name || 'CEAL'} at College of Engineering Attingal.`;
+      `${event.title} added by ${event.organizer || event.club?.name || 'CEAL'} at College of Engineering Attingal.`;
 
     const eventSchema = {
       '@context': 'https://schema.org',

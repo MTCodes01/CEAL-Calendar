@@ -224,17 +224,26 @@ export default function EventModal({ event, canEdit, timeFormat = '12h', onClose
     </span>
   );
 
+  const registrationLink = toSafeExternalUrl(event?.registration_url);
+  const websiteLink = toSafeExternalUrl(event?.website_url);
+
   return (
-    <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-[60] p-4">
-      <div className="bg-white dark:bg-neutral-900 border border-slate-200 dark:border-neutral-800 rounded-2xl shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto transition-colors">
-        <div className="p-6">
-          <div className="flex justify-between items-center mb-5 pb-3 border-b border-slate-100 dark:border-neutral-800">
-            <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+    <div
+      className="fixed inset-0 bg-black/60 flex items-end sm:items-center justify-center z-[60] p-0 sm:p-4"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div className="bg-white dark:bg-neutral-900 border border-slate-200 dark:border-neutral-800 rounded-t-2xl sm:rounded-2xl shadow-xl max-w-2xl w-full max-h-[92dvh] sm:max-h-[90vh] overflow-y-auto transition-colors custom-scrollbar">
+        <div className="p-5 sm:p-6">
+          <div className="flex justify-between items-center mb-4 sm:mb-5 pb-3 border-b border-slate-100 dark:border-neutral-800">
+            <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
               {isEditMode ? (canEdit ? 'Edit Event' : 'Event Details') : 'Create Event'}
             </h2>
-            <button 
-              onClick={onClose} 
-              className="p-1 rounded-md text-slate-400 hover:text-slate-600 dark:hover:text-white transition-colors"
+            <button
+              type="button"
+              onClick={onClose}
+              className="p-1.5 rounded-full text-slate-400 hover:text-slate-600 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-neutral-800 transition-colors"
               aria-label="Close modal"
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -251,70 +260,113 @@ export default function EventModal({ event, canEdit, timeFormat = '12h', onClose
 
           {isEditMode && !canEdit ? (
             /* ── READ-ONLY VIEW ─────────────────────────────────────────── */
-            <div className="space-y-4">
-              <div>
-                <h3 className="text-lg font-bold text-slate-900 dark:text-white">{event.title}</h3>
-                <p className="text-xs text-slate-500 dark:text-neutral-400 mt-0.5">Organized by {event.created_by_name}</p>
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-600 dark:text-neutral-400 mb-1.5">Host Club</label>
-                <div
-                  className="px-3 py-1.5 rounded-md inline-flex items-center gap-2 font-semibold text-xs border"
-                  style={{
-                    backgroundColor: event.club.color,
-                    borderColor: event.club.color,
-                    color: getContrastColor(event.club.color),
-                  }}
-                >
+            <div className="space-y-5">
+              {/* Club Pills + Title + Organizer */}
+              <div className="space-y-2.5">
+                <div className="flex flex-wrap items-center gap-1.5">
                   <span
-                    className="w-1.5 h-1.5 rounded-full inline-block"
-                    style={{ backgroundColor: getContrastColor(event.club.color) }}
-                  />
-                  {event.club.name}
+                    className="px-3 py-1 rounded-full inline-flex items-center gap-1.5 font-semibold text-xs border"
+                    style={{
+                      backgroundColor: event.club.color,
+                      borderColor: event.club.color,
+                      color: getContrastColor(event.club.color),
+                    }}
+                  >
+                    <span
+                      className="w-1.5 h-1.5 rounded-full inline-block"
+                      style={{ backgroundColor: getContrastColor(event.club.color) }}
+                    />
+                    {event.club.name}
+                  </span>
+                  {event.collaborating_clubs &&
+                    event.collaborating_clubs.map((c) => <ClubBadge key={c.id} club={c} small />)}
                 </div>
-              </div>
-              {event.collaborating_clubs && event.collaborating_clubs.length > 0 && (
+
                 <div>
-                  <label className="block text-xs font-semibold text-slate-600 dark:text-neutral-400 mb-1.5">Collaborating Clubs</label>
-                  <div className="flex flex-wrap gap-1.5">
-                    {event.collaborating_clubs.map(c => <ClubBadge key={c.id} club={c} />)}
-                  </div>
+                  <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white leading-snug">
+                    {event.title}
+                  </h3>
+                  {event.created_by_name && (
+                    <p className="text-xs text-slate-500 dark:text-neutral-400 mt-1">
+                      Added by <span className="font-medium text-slate-700 dark:text-neutral-300">{event.created_by_name}</span>
+                    </p>
+                  )}
                 </div>
-              )}
-              <div>
-                <label className="block text-xs font-semibold text-slate-600 dark:text-neutral-400 mb-1">Date &amp; Time</label>
-                <p className="text-sm text-slate-800 dark:text-neutral-200">
-                  {new Date(event.start).toLocaleString([], { hour12: timeFormat === '12h', dateStyle: 'medium', timeStyle: 'short', timeZone: user?.timezone || 'Asia/Kolkata' })} &ndash; {new Date(event.end).toLocaleString([], { hour12: timeFormat === '12h', dateStyle: 'medium', timeStyle: 'short', timeZone: user?.timezone || 'Asia/Kolkata' })}
-                </p>
               </div>
 
-              {event.location && (
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 dark:text-neutral-400 mb-1">Location</label>
-                  <p className="text-sm text-slate-800 dark:text-neutral-200 flex items-center gap-1.5">
-                    <svg className="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+              {/* Structured Metadata Grid */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 rounded-xl border border-slate-200 dark:border-neutral-800 bg-slate-50 dark:bg-neutral-950 p-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-lg border border-slate-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-blue-600 dark:text-blue-400 flex items-center justify-center flex-shrink-0">
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                     </svg>
-                    <span>{event.location}</span>
+                  </div>
+                  <div className="min-w-0">
+                    <span className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-neutral-400">
+                      Date &amp; Time
+                    </span>
+                    <p className="text-xs sm:text-sm font-medium text-slate-900 dark:text-white mt-0.5 leading-snug">
+                      {new Date(event.start).toLocaleString([], {
+                        hour12: timeFormat === '12h',
+                        dateStyle: 'medium',
+                        timeStyle: 'short',
+                        timeZone: user?.timezone || 'Asia/Kolkata',
+                      })}
+                      <span className="block text-slate-500 dark:text-neutral-400 text-xs mt-0.5">
+                        to{' '}
+                        {new Date(event.end).toLocaleString([], {
+                          hour12: timeFormat === '12h',
+                          dateStyle: 'medium',
+                          timeStyle: 'short',
+                          timeZone: user?.timezone || 'Asia/Kolkata',
+                        })}
+                      </span>
+                    </p>
+                  </div>
+                </div>
+
+                {event.location && (
+                  <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-lg border border-slate-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-blue-600 dark:text-blue-400 flex items-center justify-center flex-shrink-0">
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                      </svg>
+                    </div>
+                    <div className="min-w-0">
+                      <span className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-neutral-400">
+                        Location
+                      </span>
+                      <p className="text-xs sm:text-sm font-medium text-slate-900 dark:text-white mt-0.5 break-words">
+                        {event.location}
+                      </p>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Description */}
+              {event.description && (
+                <div className="space-y-1.5">
+                  <span className="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-neutral-400">
+                    About This Event
+                  </span>
+                  <p className="text-sm text-slate-700 dark:text-neutral-300 whitespace-pre-wrap leading-relaxed">
+                    {event.description}
                   </p>
                 </div>
               )}
-              {event.description && (
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 dark:text-neutral-400 mb-1">Description</label>
-                  <p className="text-sm text-slate-700 dark:text-neutral-300 whitespace-pre-wrap">{event.description}</p>
-                </div>
-              )}
 
-              {(toSafeExternalUrl(event.registration_url) || toSafeExternalUrl(event.website_url)) && (
-                <div className="pt-3 border-t border-slate-100 dark:border-neutral-800 flex flex-wrap gap-2.5">
-                  {toSafeExternalUrl(event.registration_url) && (
+              {/* Responsive Action Buttons */}
+              {(registrationLink || websiteLink) && (
+                <div className="pt-4 border-t border-slate-100 dark:border-neutral-800 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5">
+                  {registrationLink && (
                     <a
-                      href={toSafeExternalUrl(event.registration_url)}
+                      href={registrationLink}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold shadow-xs transition-colors"
+                      className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold shadow-xs transition-colors"
                     >
                       <span>Register Now</span>
                       <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -322,12 +374,12 @@ export default function EventModal({ event, canEdit, timeFormat = '12h', onClose
                       </svg>
                     </a>
                   )}
-                  {toSafeExternalUrl(event.website_url) && (
+                  {websiteLink && (
                     <a
-                      href={toSafeExternalUrl(event.website_url)}
+                      href={websiteLink}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full border border-slate-200 dark:border-neutral-700 bg-slate-100 dark:bg-neutral-800 text-slate-700 dark:text-neutral-200 hover:bg-slate-200/70 dark:hover:bg-neutral-700 text-xs sm:text-sm font-semibold transition-colors"
+                      className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full border border-slate-200 dark:border-neutral-700 bg-slate-100 dark:bg-neutral-800 text-slate-700 dark:text-neutral-200 hover:bg-slate-200/70 dark:hover:bg-neutral-700 text-xs sm:text-sm font-semibold transition-colors"
                     >
                       <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
