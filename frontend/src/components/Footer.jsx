@@ -3,7 +3,7 @@ import { Link, NavLink, useLocation } from 'react-router-dom';
 import api from '../api/client';
 import { useTheme } from '../context/ThemeContext';
 
-const FRONTEND_VERSION = '1.6.3';
+const FRONTEND_VERSION = '1.6.4';
 
 export default function Footer() {
   const [backendVersion, setBackendVersion] = useState('...');
@@ -36,7 +36,7 @@ export default function Footer() {
   return (
     <footer className="bg-white dark:bg-neutral-900 border-t border-slate-200 dark:border-neutral-800 transition-colors">
       {isPublicPage && (
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 border-b border-slate-200 dark:border-neutral-800">
+        <div className="mx-auto px-4 sm:px-6 lg:px-8 py-6 border-b border-slate-200 dark:border-neutral-800">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="flex flex-col sm:flex-row sm:items-center gap-3">
               <Link to="/" className="inline-flex items-center gap-2 flex-shrink-0">
@@ -94,7 +94,7 @@ export default function Footer() {
         </div>
       )}
 
-      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="w-full mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col sm:flex-row items-center justify-between h-auto py-3 sm:h-11 gap-2">
           <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-2.5 gap-y-1 text-xs text-slate-500 dark:text-neutral-400 order-2 sm:order-1 font-medium">
             <span>&copy; {new Date().getFullYear()} College of Engineering Attingal</span>

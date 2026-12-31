@@ -102,6 +102,8 @@ const Calendar = forwardRef(({ events, userColor = '#3779e6', timeFormat = '12h'
     extendedProps: {
       description: event.description,
       location: event.location,
+      website_url: event.website_url || '',
+      registration_url: event.registration_url || '',
       club: event.club,
       created_by: event.created_by,
       created_by_name: event.created_by_name,

@@ -68,3 +68,18 @@ export function buildCalendarJumpUrl(startIso) {
   const day = d.getDate();
   return `/calendar?year=${year}&month=${month}&day=${day}`;
 }
+
+export function toSafeExternalUrl(rawUrl) {
+  if (!rawUrl || typeof rawUrl !== 'string') return null;
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return null;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+      return parsed.href;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}

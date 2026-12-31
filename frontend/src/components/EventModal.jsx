@@ -5,6 +5,7 @@ import api from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { getContrastColor } from '../utils/colorUtils';
 import { fuzzySearch } from '../utils/fuzzySearch';
+import { toSafeExternalUrl } from '../utils/publicEventUtils';
 
 export default function EventModal({ event, canEdit, timeFormat = '12h', onClose, onSave, onDelete, clubs = [] }) {
   const { user } = useAuth();
@@ -14,6 +15,8 @@ export default function EventModal({ event, canEdit, timeFormat = '12h', onClose
     start: new Date(),
     end: new Date(),
     location: '',
+    website_url: '',
+    registration_url: '',
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -103,11 +106,13 @@ export default function EventModal({ event, canEdit, timeFormat = '12h', onClose
       }
 
       setFormData({
-        title:       event.title       || '',
-        description: event.description || '',
-        start:       rawStart,
-        end:         rawEnd,
-        location:    event.location    || '',
+        title:            event.title            || '',
+        description:      event.description      || '',
+        start:            rawStart,
+        end:              rawEnd,
+        location:         event.location         || '',
+        website_url:      event.website_url      || '',
+        registration_url: event.registration_url || '',
       });
       // Pre-fill collab clubs if editing
       if (isEditMode && event.collaborating_clubs) {
@@ -144,13 +149,16 @@ export default function EventModal({ event, canEdit, timeFormat = '12h', onClose
     setLoading(true);
 
     try {
+      const normalizedPayload = {
+        ...formData,
+        website_url: (formData.website_url || '').trim(),
+        registration_url: (formData.registration_url || '').trim(),
+        collaborating_club_ids: collaboratingClubIds,
+      };
       if (isEditMode) {
-        await api.put(`/api/events/${event.id}/`, {
-          ...formData,
-          collaborating_club_ids: collaboratingClubIds,
-        });
+        await api.put(`/api/events/${event.id}/`, normalizedPayload);
       } else {
-        const payload = { ...formData, collaborating_club_ids: collaboratingClubIds };
+        const payload = { ...normalizedPayload };
         // Send club_id if user has multiple club options; otherwise backend auto-assigns
         if (hasMultipleClubs && selectedClubId) {
           payload.club_id = selectedClubId;
@@ -298,6 +306,37 @@ export default function EventModal({ event, canEdit, timeFormat = '12h', onClose
                   <p className="text-sm text-slate-700 dark:text-neutral-300 whitespace-pre-wrap">{event.description}</p>
                 </div>
               )}
+
+              {(toSafeExternalUrl(event.registration_url) || toSafeExternalUrl(event.website_url)) && (
+                <div className="pt-3 border-t border-slate-100 dark:border-neutral-800 flex flex-wrap gap-2.5">
+                  {toSafeExternalUrl(event.registration_url) && (
+                    <a
+                      href={toSafeExternalUrl(event.registration_url)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold shadow-xs transition-colors"
+                    >
+                      <span>Register Now</span>
+                      <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                      </svg>
+                    </a>
+                  )}
+                  {toSafeExternalUrl(event.website_url) && (
+                    <a
+                      href={toSafeExternalUrl(event.website_url)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full border border-slate-200 dark:border-neutral-700 bg-slate-100 dark:bg-neutral-800 text-slate-700 dark:text-neutral-200 hover:bg-slate-200/70 dark:hover:bg-neutral-700 text-xs sm:text-sm font-semibold transition-colors"
+                    >
+                      <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
+                      </svg>
+                      <span>Visit Website</span>
+                    </a>
+                  )}
+                </div>
+              )}
             </div>
           ) : (
             /* ── EDIT / CREATE FORM ─────────────────────────────────────── */
@@ -403,8 +442,37 @@ export default function EventModal({ event, canEdit, timeFormat = '12h', onClose
                   rows={3}
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                  placeholder="Optional details, agenda, registration links..."
+                  placeholder="Optional details, agenda..."
                 />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-neutral-300 mb-1.5">
+                    Website Link
+                    <span className="ml-1.5 text-xs font-normal text-slate-400 dark:text-neutral-500">(optional)</span>
+                  </label>
+                  <input
+                    type="url"
+                    className="w-full px-3.5 py-2 border border-slate-200 dark:border-neutral-700 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-neutral-950 text-slate-900 dark:text-white text-sm outline-none transition-colors"
+                    value={formData.website_url}
+                    onChange={(e) => setFormData({ ...formData, website_url: e.target.value })}
+                    placeholder="https://example.com"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-neutral-300 mb-1.5">
+                    Registration Link
+                    <span className="ml-1.5 text-xs font-normal text-slate-400 dark:text-neutral-500">(optional)</span>
+                  </label>
+                  <input
+                    type="url"
+                    className="w-full px-3.5 py-2 border border-slate-200 dark:border-neutral-700 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-neutral-950 text-slate-900 dark:text-white text-sm outline-none transition-colors"
+                    value={formData.registration_url}
+                    onChange={(e) => setFormData({ ...formData, registration_url: e.target.value })}
+                    placeholder="https://forms.gle/..."
+                  />
+                </div>
               </div>
 
               {/* Collaborating Clubs — Searchable Fuzzy Multi-Select */}
