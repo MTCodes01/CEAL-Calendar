@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import api from '../api/client';
 import { useTheme } from '../context/ThemeContext';
 
-const FRONTEND_VERSION = '1.6.2';
+const FRONTEND_VERSION = '1.6.3';
 
 export default function Footer() {
   const [backendVersion, setBackendVersion] = useState('...');
@@ -20,20 +20,26 @@ export default function Footer() {
         const response = await api.get('/api/auth/version/');
         setBackendVersion(response.data.version);
       } catch {
-        setBackendVersion('1.2.0');
+        setBackendVersion('1.3.0');
       }
     };
     fetchVersion();
   }, []);
 
+  const footerLinkClass = ({ isActive }) =>
+    `text-xs font-medium transition-colors ${
+      isActive
+        ? 'text-blue-600 dark:text-blue-400 font-semibold'
+        : 'text-slate-600 dark:text-neutral-400 hover:text-blue-600 dark:hover:text-blue-400'
+    }`;
+
   return (
     <footer className="bg-white dark:bg-neutral-900 border-t border-slate-200 dark:border-neutral-800 transition-colors">
       {isPublicPage && (
-        <div className="mx-auto px-4 sm:px-6 lg:px-8 py-10 border-b border-slate-200 dark:border-neutral-800">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-            {/* Brand & Description */}
-            <div className="md:col-span-2 space-y-3">
-              <Link to="/" className="inline-flex items-center gap-2">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 border-b border-slate-200 dark:border-neutral-800">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+              <Link to="/" className="inline-flex items-center gap-2 flex-shrink-0">
                 <img
                   src={
                     theme === 'dark'
@@ -41,105 +47,57 @@ export default function Footer() {
                       : '/CEAL%20Calendar%20-%20Black%20-%20Full.svg'
                   }
                   alt="CEAL Calendar"
-                  width="132"
-                  height="34"
-                  className="h-8 w-auto object-contain"
+                  width="124"
+                  height="32"
+                  className="h-7 w-auto object-contain"
                 />
               </Link>
-              <p className="text-sm font-semibold text-slate-800 dark:text-neutral-200">
-                College of Engineering Attingal (CEAL), Kerala, India
-              </p>
-              <p className="text-sm text-slate-600 dark:text-neutral-400 max-w-md leading-relaxed">
-                Centralized event and schedule management platform connecting students, college clubs,
-                and academic activities across the CEAL campus.
+              <span className="hidden sm:inline text-slate-300 dark:text-neutral-700">|</span>
+              <p className="text-xs text-slate-600 dark:text-neutral-400">
+                Centralized event &amp; schedule platform for{' '}
+                <span className="font-semibold text-slate-800 dark:text-neutral-200">
+                  College of Engineering Attingal
+                </span>
+                , Kerala.
               </p>
             </div>
 
-            {/* Platform Navigation */}
-            <div>
-              <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-neutral-400 mb-3">
-                Navigation
-              </h2>
-              <ul className="space-y-2 text-sm">
-                <li>
-                  <Link
-                    to="/"
-                    className="text-slate-600 dark:text-neutral-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-                  >
-                    Home
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    to="/events"
-                    className="text-slate-600 dark:text-neutral-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-                  >
-                    Upcoming &amp; Past Events
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    to="/calendar"
-                    className="text-slate-600 dark:text-neutral-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-                  >
-                    Interactive Calendar
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    to="/login"
-                    className="text-slate-600 dark:text-neutral-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-                  >
-                    Coordinator Login
-                  </Link>
-                </li>
-              </ul>
-            </div>
-
-            {/* Institution Links */}
-            <div>
-              <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-neutral-400 mb-3">
-                Institution
-              </h2>
-              <ul className="space-y-2 text-sm">
-                <li>
-                  <a
-                    href="https://www.ceal.in"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-slate-600 dark:text-neutral-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-                  >
-                    Official CEAL Website
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href="https://foss.ceal.in"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-slate-600 dark:text-neutral-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-                  >
-                    FOSS CEAL
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href="/sitemap.xml"
-                    className="text-slate-600 dark:text-neutral-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-                  >
-                    XML Sitemap
-                  </a>
-                </li>
-              </ul>
-            </div>
+            <nav className="flex flex-wrap items-center gap-x-5 gap-y-2" aria-label="Footer navigation">
+              <NavLink to="/" end className={footerLinkClass}>
+                Home
+              </NavLink>
+              <NavLink to="/events" className={footerLinkClass}>
+                Events
+              </NavLink>
+              <NavLink to="/calendar" className={footerLinkClass}>
+                Calendar
+              </NavLink>
+              <NavLink to="/login" className={footerLinkClass}>
+                Login
+              </NavLink>
+              <a
+                href="https://www.ceal.in"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-xs font-medium text-slate-600 dark:text-neutral-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+              >
+                ceal.in
+              </a>
+              <a
+                href="/sitemap.xml"
+                className="text-xs font-medium text-slate-600 dark:text-neutral-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+              >
+                Sitemap
+              </a>
+            </nav>
           </div>
         </div>
       )}
 
-      <div className="w-full mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col sm:flex-row items-center justify-between h-auto py-3 sm:h-12 gap-2">
-          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-3 gap-y-1 text-xs text-slate-500 dark:text-neutral-400 order-2 sm:order-1 font-medium">
-            <span>&copy; {new Date().getFullYear()} CEAL Calendar &bull; College of Engineering Attingal</span>
+      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col sm:flex-row items-center justify-between h-auto py-3 sm:h-11 gap-2">
+          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-2.5 gap-y-1 text-xs text-slate-500 dark:text-neutral-400 order-2 sm:order-1 font-medium">
+            <span>&copy; {new Date().getFullYear()} College of Engineering Attingal</span>
             <span className="hidden sm:inline text-slate-300 dark:text-neutral-700">|</span>
             <p className="flex items-center gap-1.5">
               <span>Made with</span>

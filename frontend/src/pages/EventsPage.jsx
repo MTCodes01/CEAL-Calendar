@@ -138,7 +138,7 @@ export default function EventsPage() {
           </div>
           <Link
             to="/calendar"
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-slate-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-slate-800 dark:text-neutral-100 hover:bg-slate-50 dark:hover:bg-neutral-800 text-sm font-semibold shadow-xs transition-colors flex-shrink-0"
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full border border-slate-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-slate-800 dark:text-neutral-100 hover:bg-slate-50 dark:hover:bg-neutral-800 text-xs sm:text-sm font-semibold shadow-xs transition-colors flex-shrink-0 self-start md:self-auto"
           >
             <svg className="w-4 h-4 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
@@ -147,9 +147,9 @@ export default function EventsPage() {
           </Link>
         </div>
 
-        {/* Filter Toolbar Card */}
-        <div className="mb-6 rounded-xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3 shadow-xs">
-          <div className="inline-flex rounded-lg border border-slate-200 dark:border-neutral-800 bg-slate-50 dark:bg-neutral-950 p-1 self-start">
+        {/* Pill-Capsule Filter Toolbar */}
+        <div className="mb-6 rounded-2xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3 shadow-xs">
+          <div className="h-9 inline-flex items-center rounded-full border border-slate-200 dark:border-neutral-700 bg-slate-100 dark:bg-neutral-800/90 p-1 self-start">
             {[
               { id: 'upcoming', label: 'Upcoming' },
               { id: 'past', label: 'Past Events' },
@@ -162,9 +162,9 @@ export default function EventsPage() {
                   setFilterMode(tab.id);
                   setPage(1);
                 }}
-                className={`px-3.5 py-1.5 rounded-md text-xs font-semibold transition-colors ${
+                className={`h-7 px-3.5 rounded-full text-xs font-semibold transition-colors whitespace-nowrap ${
                   filterMode === tab.id
-                    ? 'bg-white dark:bg-neutral-800 text-blue-600 dark:text-blue-400 shadow-xs border border-slate-200/80 dark:border-neutral-700'
+                    ? 'bg-blue-600 text-white shadow-xs'
                     : 'text-slate-600 dark:text-neutral-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
@@ -179,7 +179,7 @@ export default function EventsPage() {
                 Search events
               </label>
               <svg
-                className="w-4 h-4 text-slate-400 dark:text-neutral-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                className="w-4 h-4 text-slate-400 dark:text-neutral-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -196,7 +196,7 @@ export default function EventsPage() {
                   setPage(1);
                 }}
                 placeholder="Search events, venues, or clubs..."
-                className="w-full pl-9 pr-3.5 py-2 rounded-lg border border-slate-200 dark:border-neutral-800 bg-slate-50 dark:bg-neutral-950 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                className="w-full h-9 pl-9 pr-4 rounded-full border border-slate-200 dark:border-neutral-700 bg-slate-50 dark:bg-neutral-950 text-xs sm:text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-blue-500"
               />
             </div>
 
@@ -212,7 +212,7 @@ export default function EventsPage() {
                     setSelectedClub(e.target.value);
                     setPage(1);
                   }}
-                  className="w-full sm:w-48 px-3.5 py-2 rounded-lg border border-slate-200 dark:border-neutral-800 bg-slate-50 dark:bg-neutral-950 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  className="w-full sm:w-48 h-9 px-3.5 rounded-full border border-slate-200 dark:border-neutral-700 bg-slate-50 dark:bg-neutral-950 text-xs sm:text-sm font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-blue-500"
                 >
                   <option value="">All Clubs</option>
                   {clubs.map((c) => (
@@ -232,12 +232,12 @@ export default function EventsPage() {
             {[1, 2, 3, 4, 5, 6].map((n) => (
               <div
                 key={n}
-                className="h-52 rounded-xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-5 animate-pulse"
+                className="h-52 rounded-2xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-5 animate-pulse"
               />
             ))}
           </div>
         ) : error ? (
-          <div className="rounded-xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-8 text-center">
+          <div className="rounded-2xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-8 text-center">
             <p className="text-sm font-semibold text-slate-800 dark:text-neutral-200">
               Could not load events right now.
             </p>
@@ -246,7 +246,7 @@ export default function EventsPage() {
             </p>
           </div>
         ) : events.length === 0 ? (
-          <div className="rounded-xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-10 text-center">
+          <div className="rounded-2xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-10 text-center">
             <p className="text-sm font-semibold text-slate-800 dark:text-neutral-200">
               No events found for this filter
             </p>
@@ -261,7 +261,7 @@ export default function EventsPage() {
                 setSearchQuery('');
                 setPage(1);
               }}
-              className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold"
+              className="px-5 py-2 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold"
             >
               Reset Filters
             </button>
@@ -275,7 +275,7 @@ export default function EventsPage() {
                 return (
                   <article
                     key={event.id}
-                    className="flex flex-col justify-between rounded-xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-5 shadow-xs hover:border-blue-500/60 transition-colors"
+                    className="flex flex-col justify-between rounded-2xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-5 shadow-xs hover:border-blue-500/60 transition-colors"
                   >
                     <div>
                       <div className="flex items-center justify-between gap-2 mb-3.5">

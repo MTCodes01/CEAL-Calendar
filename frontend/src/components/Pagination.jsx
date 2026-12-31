@@ -1,6 +1,5 @@
 /**
- * Reusable pagination bar matching the commit_overflow pagination pattern
- * (items-per-page selector, prev/next buttons, and smart ellipsis page buttons).
+ * Reusable pill-capsule pagination bar aligned with the Calendar UI and commit_overflow pattern.
  */
 export default function Pagination({
   page,
@@ -40,14 +39,14 @@ export default function Pagination({
   return (
     <nav
       aria-label="Pagination"
-      className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4 rounded-xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 px-4 py-3 shadow-xs"
+      className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4 rounded-2xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 px-4 py-3 shadow-xs"
     >
       {/* Left: Results count & Items per page */}
       <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3 text-xs text-slate-600 dark:text-neutral-400">
         <span>
-          Showing <span className="font-semibold text-slate-900 dark:text-white">{startItem}</span>–
-          <span className="font-semibold text-slate-900 dark:text-white">{endItem}</span> of{' '}
-          <span className="font-semibold text-slate-900 dark:text-white">{totalCount}</span> events
+          Showing <span className="font-semibold text-slate-900 dark:text-white tabular-nums">{startItem}</span>–
+          <span className="font-semibold text-slate-900 dark:text-white tabular-nums">{endItem}</span> of{' '}
+          <span className="font-semibold text-slate-900 dark:text-white tabular-nums">{totalCount}</span> events
         </span>
 
         <span className="hidden sm:inline text-slate-300 dark:text-neutral-700">|</span>
@@ -60,7 +59,7 @@ export default function Pagination({
             id="pagination-limit-select"
             value={limit}
             onChange={(e) => onLimitChange(Number(e.target.value))}
-            className="px-2 py-1 rounded-md border border-slate-200 dark:border-neutral-700 bg-slate-50 dark:bg-neutral-950 text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-blue-500"
+            className="h-8 px-2.5 rounded-full border border-slate-200 dark:border-neutral-700 bg-slate-100 dark:bg-neutral-800/90 text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-blue-500"
           >
             {pageSizeOptions.map((opt) => (
               <option key={opt} value={opt}>
@@ -71,25 +70,26 @@ export default function Pagination({
         </div>
       </div>
 
-      {/* Right: Prev, Page Numbers with Ellipsis, Next */}
-      <div className="flex items-center gap-1">
+      {/* Right: Pill-capsule Prev, Page Numbers with Ellipsis, Next */}
+      <div className="flex flex-wrap items-center justify-center gap-1.5">
         <button
           type="button"
           onClick={() => onPageChange(page - 1)}
           disabled={page <= 1}
           aria-label="Previous page"
-          className="inline-flex items-center justify-center h-8 w-8 rounded-lg border border-slate-200 dark:border-neutral-700 bg-white dark:bg-neutral-950 text-slate-700 dark:text-neutral-200 hover:bg-slate-50 dark:hover:bg-neutral-800 disabled:opacity-40 disabled:pointer-events-none transition-colors"
+          className="inline-flex items-center gap-1 h-8 px-3 rounded-full border border-slate-200 dark:border-neutral-700 bg-slate-100 dark:bg-neutral-800/90 text-xs font-semibold text-slate-700 dark:text-neutral-200 hover:bg-slate-200/70 dark:hover:bg-neutral-700 disabled:opacity-40 disabled:pointer-events-none transition-colors"
         >
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7" />
           </svg>
+          <span className="hidden sm:inline">Previous</span>
         </button>
 
         {pageItems.map((item) =>
           item.type === 'ellipsis' ? (
             <span
               key={item.key}
-              className="px-2 text-xs font-semibold text-slate-400 dark:text-neutral-500 select-none"
+              className="px-1.5 text-xs font-semibold text-slate-400 dark:text-neutral-500 select-none"
               aria-hidden="true"
             >
               ...
@@ -101,10 +101,10 @@ export default function Pagination({
               onClick={() => onPageChange(item.value)}
               aria-label={`Page ${item.value}`}
               aria-current={item.value === page ? 'page' : undefined}
-              className={`inline-flex items-center justify-center min-w-[2rem] h-8 px-2 rounded-lg text-xs font-semibold border transition-colors ${
+              className={`inline-flex items-center justify-center min-w-[2rem] h-8 px-2.5 rounded-full text-xs font-semibold border transition-colors tabular-nums ${
                 item.value === page
                   ? 'bg-blue-600 border-blue-600 text-white shadow-xs'
-                  : 'border-slate-200 dark:border-neutral-700 bg-white dark:bg-neutral-950 text-slate-700 dark:text-neutral-200 hover:bg-slate-50 dark:hover:bg-neutral-800'
+                  : 'border-slate-200 dark:border-neutral-700 bg-white dark:bg-neutral-950 text-slate-700 dark:text-neutral-200 hover:bg-slate-100 dark:hover:bg-neutral-800'
               }`}
             >
               {item.value}
@@ -117,9 +117,10 @@ export default function Pagination({
           onClick={() => onPageChange(page + 1)}
           disabled={page >= totalPages}
           aria-label="Next page"
-          className="inline-flex items-center justify-center h-8 w-8 rounded-lg border border-slate-200 dark:border-neutral-700 bg-white dark:bg-neutral-950 text-slate-700 dark:text-neutral-200 hover:bg-slate-50 dark:hover:bg-neutral-800 disabled:opacity-40 disabled:pointer-events-none transition-colors"
+          className="inline-flex items-center gap-1 h-8 px-3 rounded-full border border-slate-200 dark:border-neutral-700 bg-slate-100 dark:bg-neutral-800/90 text-xs font-semibold text-slate-700 dark:text-neutral-200 hover:bg-slate-200/70 dark:hover:bg-neutral-700 disabled:opacity-40 disabled:pointer-events-none transition-colors"
         >
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <span className="hidden sm:inline">Next</span>
+          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" />
           </svg>
         </button>
