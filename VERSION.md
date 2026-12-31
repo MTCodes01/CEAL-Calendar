@@ -2,7 +2,7 @@
 
 ## Current Versions
 
-- **Frontend (`FE`)**: `1.6.4` — defined in [`frontend/src/components/Footer.jsx`](frontend/src/components/Footer.jsx) (`FRONTEND_VERSION`)
+- **Frontend (`FE`)**: `1.6.5` — defined in [`frontend/src/components/Footer.jsx`](frontend/src/components/Footer.jsx) (`FRONTEND_VERSION`)
 - **Backend (`BE`)**: `1.3.2` — defined in [`backend/ceal_calendar/settings.py`](backend/ceal_calendar/settings.py) (`APP_VERSION`)
 
 ---
@@ -31,6 +31,7 @@ Frontend and Backend are versioned independently and committed separately so eac
 
 | Version | Commit | Summary |
 | --- | --- | --- |
+| `v1.6.5` | `55eece2` | Redesigned read-only Event Details popup for desktop and mobile with centered metadata icons and responsive action buttons |
 | `v1.6.4` | `a192a3c` | Added optional Website Link and Registration Link inputs to EventModal and Register Now / Visit Website buttons in read-only and public event views |
 | `v1.6.3` | `1aba504` | Redesigned Home, Events, 404, Navbar, and Footer in Calendar UI pill-capsule style for desktop and mobile |
 | `v1.6.2` | `7628c81` | Added `/llms.txt`, `/.well-known/ard.json` ARD manifest, HTML discovery links, and explicit Nginx `Content-Type` routing |
