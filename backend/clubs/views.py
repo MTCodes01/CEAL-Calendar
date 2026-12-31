@@ -12,7 +12,12 @@ class ClubListView(generics.ListAPIView):
 
     def get_queryset(self):
         # Only return main clubs (no parent) and order by the new order field
-        return Club.objects.filter(parent__isnull=True).order_by('order', 'name')
+        return (
+            Club.objects
+            .filter(parent__isnull=True)
+            .prefetch_related('sub_clubs', 'sub_clubs__parent')
+            .order_by('order', 'name')
+        )
 
     def list(self, request, *args, **kwargs):
         from django.core.cache import cache

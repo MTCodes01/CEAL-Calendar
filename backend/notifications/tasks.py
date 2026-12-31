@@ -41,11 +41,14 @@ def dispatch_notifications(self):
     """
     now_utc = timezone.now()
 
-    # All users who have opted into notifications (no club requirement)
+    # All users who have opted into notifications (load only needed columns)
     users = (
         User.objects
         .filter(notification_enabled=True, notification_time__isnull=False)
-        .select_related('club', 'sub_club')
+        .only(
+            'id', 'email', 'first_name', 'last_name', 'username',
+            'timezone', 'notification_time', 'last_notification_sent_at', 'time_format',
+        )
     )
 
     # ---------------------------------------------------------------
@@ -71,6 +74,10 @@ def dispatch_notifications(self):
         return "No users eligible for notification at this time."
 
     logger.info("Found %d eligible user(s) for notification dispatch.", len(eligible_users))
+
+    # Pre-fetch all clubs once outside the per-user loop
+    all_clubs_by_id = {c.id: c for c in Club.objects.select_related('parent').all()}
+    all_clubs_by_name = {c.name: c for c in all_clubs_by_id.values()}
 
     # ---------------------------------------------------------------
     # Step 2: Send notification to each eligible user
@@ -133,10 +140,6 @@ def dispatch_notifications(self):
                 user.save(update_fields=['last_notification_sent_at'])
                 continue
 
-            # Pre-fetch all clubs for fast lookups
-            all_clubs_by_id = {c.id: c for c in Club.objects.all()}
-            all_clubs_by_name = {c.name: c for c in all_clubs_by_id.values()}
-            
             # Group by sender Club object (or None for unknown clubs)
             club_grouped = defaultdict(lambda: {'events': [], 'cancelled': []})
             

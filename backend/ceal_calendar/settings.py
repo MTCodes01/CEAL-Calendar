@@ -89,17 +89,21 @@ DATABASES = {
         'HOST': os.getenv('POSTGRES_HOST', 'localhost'),
         'PORT': os.getenv('POSTGRES_PORT', '5433'),
         'CONN_MAX_AGE': 600,  # Keep DB connections alive for 10 minutes
+        'CONN_HEALTH_CHECKS': True,
     }
 }
 
-# Redis Caching
+# Redis Caching (namespaced with KEY_PREFIX for safe multi-app sharing)
 CACHES = {
     'default': {
         'BACKEND': 'django_redis.cache.RedisCache',
-        'LOCATION': os.getenv('REDIS_URL', 'redis://localhost:6380/0'),
+        'LOCATION': os.getenv('REDIS_CACHE_URL', os.getenv('REDIS_URL', 'redis://localhost:6380/0')),
+        'KEY_PREFIX': 'ceal',
         'OPTIONS': {
             'CLIENT_CLASS': 'django_redis.client.DefaultClient',
             'IGNORE_EXCEPTIONS': True,  # Fallback to DB if Redis is down
+            'SOCKET_CONNECT_TIMEOUT': 2,
+            'SOCKET_TIMEOUT': 2,
         },
         'TIMEOUT': 3600,  # Default 1 hour
     }
@@ -128,7 +132,7 @@ AUTH_PASSWORD_VALIDATORS = [
 PASSWORD_RESET_TIMEOUT = 900  # 15 minutes
 
 # Application Version
-APP_VERSION = "1.3.2"
+APP_VERSION = "1.3.3"
 
 # Internationalization
 LANGUAGE_CODE = 'en-us'
@@ -206,6 +210,13 @@ CELERY_ACCEPT_CONTENT = ['json']
 CELERY_TASK_SERIALIZER = 'json'
 CELERY_RESULT_SERIALIZER = 'json'
 CELERY_TIMEZONE = 'UTC'
+CELERY_IGNORE_RESULT = True  # Avoid storing 1,440/day beat task results in Redis
+CELERY_TASK_STORE_ERRORS_EVEN_IF_IGNORED = True
+CELERY_RESULT_EXPIRES = 3600
+CELERY_WORKER_PREFETCH_MULTIPLIER = 1
+CELERY_WORKER_MAX_TASKS_PER_CHILD = 200
+CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
+CELERY_BROKER_TRANSPORT_OPTIONS = {'visibility_timeout': 3600}
 CELERY_TASK_ACKS_LATE = True  # Ensure tasks are re-queued if worker crashes
 CELERY_TASK_REJECT_ON_WORKER_LOST = True
 
