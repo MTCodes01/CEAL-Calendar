@@ -2,7 +2,7 @@
 
 ## Current Versions
 
-- **Frontend (`FE`)**: `1.6.2` — defined in [`frontend/src/components/Footer.jsx`](frontend/src/components/Footer.jsx) (`FRONTEND_VERSION`)
+- **Frontend (`FE`)**: `1.6.3` — defined in [`frontend/src/components/Footer.jsx`](frontend/src/components/Footer.jsx) (`FRONTEND_VERSION`)
 - **Backend (`BE`)**: `1.3.0` — defined in [`backend/ceal_calendar/settings.py`](backend/ceal_calendar/settings.py) (`APP_VERSION`)
 
 ---
@@ -31,6 +31,7 @@ Frontend and Backend are versioned independently and committed separately so eac
 
 | Version | Commit | Summary |
 | --- | --- | --- |
+| `v1.6.3` | `1aba504` | Redesigned Home, Events, 404, Navbar, and Footer in Calendar UI pill-capsule style for desktop and mobile |
 | `v1.6.2` | `7628c81` | Added `/llms.txt`, `/.well-known/ard.json` ARD manifest, HTML discovery links, and explicit Nginx `Content-Type` routing |
 | `v1.6.1` | `ac96c4a` | Updated the pagination dropdown options to include `96` |
 | `v1.6.0` | `2ed82f0` | Added public homepage (`/`), events directory (`/events`) with pagination, event detail pages (`/events/:slug`), 404 page, and full technical SEO (`robots.txt`, OG image, JSON-LD, route code splitting) |
