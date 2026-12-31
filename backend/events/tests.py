@@ -473,6 +473,39 @@ class PublicEventAndSitemapTests(TestCase):
         self.assertEqual(response.data['website_url'], 'https://foss.ceal.in/')
         self.assertEqual(response.data['registration_url'], 'https://foss.ceal.in/register')
 
+    def test_updating_only_links_or_collabs_preserves_updated_at(self):
+        other_club = Club.objects.create(slug='ieee', name='IEEE CEAL', color='#059669')
+        past_time = self.now - timedelta(hours=30)
+        Event.objects.filter(pk=self.upcoming_event.pk).update(
+            created_at=past_time,
+            updated_at=past_time,
+        )
+        self.upcoming_event.refresh_from_db()
+
+        self.client.force_authenticate(user=self.user)
+        response = self.client.patch(
+            reverse('event-detail', args=[self.upcoming_event.id]),
+            {
+                'website_url': 'https://foss.ceal.in/',
+                'registration_url': 'https://foss.ceal.in/register',
+                'collaborating_club_ids': [other_club.id],
+            },
+            format='json',
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.upcoming_event.refresh_from_db()
+        self.assertEqual(self.upcoming_event.updated_at, past_time)
+
+        # Updating a core field (e.g. title) should bump updated_at
+        response2 = self.client.patch(
+            reverse('event-detail', args=[self.upcoming_event.id]),
+            {'title': 'FOSS Hackathon Updated'},
+            format='json',
+        )
+        self.assertEqual(response2.status_code, status.HTTP_200_OK)
+        self.upcoming_event.refresh_from_db()
+        self.assertGreater(self.upcoming_event.updated_at, past_time)
+
 
 
 

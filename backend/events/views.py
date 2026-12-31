@@ -233,11 +233,24 @@ class EventViewSet(viewsets.ModelViewSet):
             else:
                 raise PermissionDenied("You must be a member of a club to edit events.")
 
+        previous_updated_at = event.updated_at
+        notifiable_fields = ('title', 'description', 'start', 'end', 'location')
+        core_changed = any(
+            field in serializer.validated_data
+            and serializer.validated_data[field] != getattr(event, field)
+            for field in notifiable_fields
+        )
+
         updated_event = serializer.save(
             club=event.club, 
             created_by=event.created_by,
             updated_by=user
         )
+
+        # Do not trigger email digest notifications when only website_url,
+        # registration_url, or collaborating_clubs are updated.
+        if not core_changed:
+            Event.objects.filter(pk=updated_event.pk).update(updated_at=previous_updated_at)
 
         # Update collaborating clubs whenever the field is present in the payload
         if collaborating_club_ids is not None:
