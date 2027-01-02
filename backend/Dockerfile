@@ -25,9 +25,9 @@ COPY . /app/
 # Collect static files
 RUN python manage.py collectstatic --noinput || true
 
-# Make entrypoint executable
+# Make entrypoint executable and ensure LF line endings
 COPY entrypoint.sh /entrypoint.sh
-RUN chmod +x /entrypoint.sh
+RUN sed -i 's/\r$//' /entrypoint.sh && chmod +x /entrypoint.sh
 
 # Expose port
 EXPOSE 8000
