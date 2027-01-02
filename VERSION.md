@@ -3,7 +3,7 @@
 ## Current Versions
 
 - **Frontend (`FE`)**: `1.6.5` — defined in [`frontend/src/components/Footer.jsx`](frontend/src/components/Footer.jsx) (`FRONTEND_VERSION`)
-- **Backend (`BE`)**: `1.3.3` — defined in [`backend/ceal_calendar/settings.py`](backend/ceal_calendar/settings.py) (`APP_VERSION`)
+- **Backend (`BE`)**: `1.3.4` — defined in [`backend/ceal_calendar/settings.py`](backend/ceal_calendar/settings.py) (`APP_VERSION`)
 
 ---
 
@@ -66,6 +66,7 @@ Frontend and Backend are versioned independently and committed separately so eac
 
 | Version | Commit | Summary |
 | --- | --- | --- |
+| `v1.3.4` | `8c4f646` | Fixed CRLF line endings in `backend/entrypoint.sh`, added `.gitattributes` (`*.sh text eol=lf`), and added `sed` LF normalization in `backend/Dockerfile` |
 | `v1.3.3` | `38f464f` | Optimised Django ORM queries, DB connection health checks, Celery worker/result retention, Redis namespacing/timeouts, and slim backend Dockerfile |
 | `v1.3.2` | `dcc4440` | Prevented email digest notifications when updating only `website_url`, `registration_url`, or `collaborating_clubs` |
 | `v1.3.1` | `8a65556` | Added optional `website_url` and `registration_url` fields and migration to `Event` model and serializers |
